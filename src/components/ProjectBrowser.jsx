@@ -150,7 +150,7 @@ function useProjectView() {
 // Every project has a still: the recorded ones carry the poster frame from
 // their video, K9 leads with the first photo of the hardware, and Bayyan with
 // its dashboard.
-const thumbOf = (p) => p.poster ?? p.items?.[0]?.src ?? null;
+const thumbOf = (p) => p.cover ?? p.poster ?? p.items?.[0]?.src ?? null;
 
 function useContainerAtLeast(min) {
   const ref = useRef(null);

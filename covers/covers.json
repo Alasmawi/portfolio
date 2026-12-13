@@ -1,0 +1,76 @@
+[
+  {
+    "id": "k9-pavlov",
+    "layout": "grid",
+    "src": [
+      "k9-sensor-node.webp",
+      "k9-pi5-gateway.webp",
+      "k9-reolink-cam.webp"
+    ]
+  },
+  {
+    "id": "five-ways-to-ship",
+    "layout": "svg",
+    "src": "five-ways-ladder.svg",
+    "viewBox": "0 150 1000 584",
+    "pad": 48
+  },
+  {
+    "id": "bayyan",
+    "layout": "shot",
+    "src": "bayyan-dashboard.webp",
+    "crop": {
+      "x": 30,
+      "y": 0,
+      "w": 1340
+    }
+  },
+  {
+    "id": "guidely",
+    "layout": "shot",
+    "src": "guidely-search.png",
+    "crop": {
+      "x": 0,
+      "y": 0,
+      "w": 2560
+    }
+  },
+  {
+    "id": "detecto",
+    "layout": "shot",
+    "src": "detecto-zone-alert.png",
+    "crop": {
+      "x": 340,
+      "y": 0,
+      "w": 1260
+    }
+  },
+  {
+    "id": "rt",
+    "layout": "grid",
+    "src": [
+      "rt-all-objects.png",
+      "rt-alt-camera.png"
+    ]
+  },
+  {
+    "id": "bomberman-dom",
+    "layout": "shot",
+    "src": "bomberman-explosion.webp",
+    "crop": {
+      "x": 90,
+      "y": 112,
+      "w": 1060
+    }
+  },
+  {
+    "id": "mini-framework",
+    "layout": "shot",
+    "src": "mini-framework-all.webp",
+    "crop": {
+      "x": 290,
+      "y": 20,
+      "w": 900
+    }
+  }
+]

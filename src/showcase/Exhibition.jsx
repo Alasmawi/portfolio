@@ -1,52 +1,9 @@
-import { useEffect, useRef } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import { ArrowUpRight, Film } from 'lucide-react';
 import TechTag from '../components/ui/TechTag';
 import { thumbOf } from './registry';
 
 const EASE = [0.2, 0.7, 0.1, 1];
-
-function ExhibitionVideo({ src, poster }) {
-  const ref = useRef(null);
-
-  useEffect(() => {
-    const v = ref.current;
-    if (!v) return undefined;
-
-    const io = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          v.muted = true;
-          const playPromise = v.play();
-          if (playPromise) playPromise.catch(() => {});
-        } else {
-          v.pause();
-        }
-      },
-      { threshold: 0.35 }
-    );
-
-    io.observe(v);
-    return () => {
-      io.disconnect();
-      v.pause();
-    };
-  }, [src]);
-
-  return (
-    <video
-      ref={ref}
-      src={src}
-      poster={poster}
-      muted
-      loop
-      playsInline
-      preload="none"
-      aria-hidden="true"
-      className="block h-full w-full object-cover object-top transition-transform duration-500 group-hover:scale-[1.02]"
-    />
-  );
-}
 
 // projects: the featured projects, in order. onOpen(id) opens the project dialog.
 export default function Exhibition({ projects, onOpen }) {
@@ -105,9 +62,9 @@ export default function Exhibition({ projects, onOpen }) {
               </span>
 
               <span className="relative block aspect-[16/10] overflow-hidden bg-black/30">
-                {p.video && !reduce ? (
-                  <ExhibitionVideo src={p.video} poster={p.poster} />
-                ) : thumb ? (
+                {/* The cover, not the demo: a still made for this frame
+                    (scripts/make-covers.mjs). The recording is in the dialog. */}
+                {thumb ? (
                   <img
                     src={thumb}
                     alt=""

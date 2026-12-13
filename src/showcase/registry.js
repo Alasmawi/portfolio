@@ -29,8 +29,8 @@ export const SIZES = {
 };
 export const COLUMNS = { base: 2, sm: 4, lg: 6 };
 
-// A project's picture, whatever it has: its poster, else its first still.
-export const thumbOf = (p) => p.poster ?? p.items?.[0]?.src ?? null;
+// A project's picture, whatever it has: its cover, else its poster, else its first still.
+export const thumbOf = (p) => p.cover ?? p.poster ?? p.items?.[0]?.src ?? null;
 
 // Months between two ISO dates (end null = today), at least 1.
 export function monthsBetween(startIso, endIso) {

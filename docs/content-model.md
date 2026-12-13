@@ -115,3 +115,19 @@ Setting `featured: true` places it at the end of the `Exhibition` sequence; omit
 ```
 
 `Experience` automatically computes the duration cell (`monthsBetween`), renders the `xl` role card, links `pulse-watch` in a "Built here" cell, and fills any trailing grid space with `<Hatch />`.
+
+## Project covers
+
+Every project's picture in the exhibition and the repo grid is its cover:
+`src/assets/covers/<id>.webp`, 1600×1000. Projects pick it up by id, so nothing
+in `projects.js` names it. Covers are rendered, not hand-made:
+
+1. Put a real capture of the working app in `covers/src/`: a screenshot at 2x,
+   a render, or hardware photos. Never a video's first frame.
+2. Add an entry to `covers/covers.json`: `shot` (one capture, with an optional
+   `crop` in the capture's pixels), `svg` (a drawing centred on ink, with an
+   optional `viewBox`) or `grid` (several photos in a row).
+3. Run `node scripts/make-covers.mjs <id>`. If Playwright's own browser isn't
+   installed, set `CHROME` to a Chrome binary.
+
+A project without a cover falls back to its video poster, then its first still.

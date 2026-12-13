@@ -39,6 +39,20 @@ const screen = (id, name, caption, alt) => ({
   alt,
 });
 
+// Each project's cover, rendered by scripts/make-covers.mjs from
+// covers/covers.json. A project with a file here gets it as `cover`; nothing
+// else needs to name it.
+const covers = import.meta.glob('../assets/covers/*.webp', { eager: true, import: 'default' });
+const coverOf = (id) => covers[`../assets/covers/${id}.webp`];
+
+// The five ways to ship drawings, one per rung, from the profile README
+// generator (~/code/Alasmawi/profile).
+const rungs = import.meta.glob('../assets/five-ways/*.svg', { eager: true, import: 'default' });
+const rung = (n, caption, alt) => {
+  const src = rungs[`../assets/five-ways/rung-0${n}.svg`];
+  return { type: 'screen', src, thumb: src, caption, alt };
+};
+
 // Files in public/ are referenced by plain runtime strings, which Vite does not
 // rewrite the way it rewrites imports and index.html — so `base` is applied by
 // hand here. BASE_URL carries its own trailing slash.
@@ -53,7 +67,7 @@ export const LANGUAGE_COLORS = {
   Shell: '#89A85B',
 };
 
-export const PROJECTS = [
+const ENTRIES = [
   {
     id: 'k9-pavlov',
     pillars: ['cloud', 'ai', 'fullstack'],
@@ -191,6 +205,31 @@ export const PROJECTS = [
     ],
   },
   {
+    id: 'five-ways-to-ship',
+    pillars: ['cloud'],
+    name: 'Five ways to ship',
+    tagline: 'one backend, deployed five ways',
+    context: 'Containers, Kubernetes, AWS, CI/CD',
+    language: 'Shell',
+    featured: true,
+    summary:
+      'One microservices backend, deployed five times. Each repo is the same system one rung further up, from VMs to Kubernetes to AWS.',
+    proof: ['Verified on k3d', 'Terraform validated, not applied', 'GitLab brought up by Ansible'],
+    description:
+      'The same system runs on every rung: an API gateway, a movies inventory service with its database, and a billing service fed through a RabbitMQ queue with its own database. I built it on three Vagrant VMs first, where Newman passes 18 of 18 assertions and the queue holds orders while billing is stopped. Then I containerized it into six images on one bridge network, and moved it onto a two-node K3s cluster with StatefulSets, 1 GiB volumes and autoscaling from one to three pods at 60% CPU; that full flow works on k3d but hasn’t been run on the Vagrant cluster yet. The AWS version is Terraform for ECS Fargate, RDS and Amazon MQ behind one public load balancer: it validates, but it hasn’t been planned or applied, since there’s no AWS account behind it. The last rung is an Ansible playbook that brings up GitLab CE, with pipeline templates for the apps and the infrastructure that haven’t run end to end yet.',
+    tags: ['Kubernetes', 'K3s', 'Docker', 'Terraform', 'AWS', 'RabbitMQ', 'Ansible', 'GitLab CI'],
+    githubUrl: 'https://github.com/Alasmawi/orchestrator',
+    liveUrl: null,
+    mediaLabel: 'Rungs',
+    items: [
+      rung(1, '01 Build: crud-master. Three Vagrant VMs, apps kept alive by PM2. Verified.', 'Rung one: the backend on three Vagrant VMs'),
+      rung(2, '02 Containerize: play-with-containers. Six images, one network, only port 3000 published. Verified.', 'Rung two: the backend as six containers'),
+      rung(3, '03 Orchestrate: orchestrator. Two-node K3s, StatefulSets, autoscaling. Verified on k3d.', 'Rung three: the backend on a two-node K3s cluster'),
+      rung(4, '04 Go to cloud: cloud-design. Terraform for Fargate, RDS and Amazon MQ. Validated, not applied.', 'Rung four: the backend on AWS, drawn dashed because it has not been applied'),
+      rung(5, '05 Automate: code-keeper. GitLab CE brought up by Ansible; pipelines not yet run end to end.', 'Rung five: GitLab and pipelines for the backend'),
+    ],
+  },
+  {
     id: 'guidely',
     pillars: ['ai', 'fullstack'],
     name: 'Guidely',
@@ -216,7 +255,7 @@ export const PROJECTS = [
     tagline: 'full-stack social network',
     context: 'Reboot01 · peer-audited',
     language: 'Go',
-    featured: true,
+    featured: false,
     summary:
       'A social platform where people post, join groups, share photos and message each other instantly.',
     proof: ['React + Go + REST', 'WebSockets for live delivery', 'Defended in a live audit'],
@@ -401,6 +440,8 @@ export const PROJECTS = [
     poster: asset('/video/posters/groupie-tracker.webp'),
   },
 ];
+
+export const PROJECTS = ENTRIES.map((p) => ({ ...p, cover: coverOf(p.id) ?? null }));
 
 export const FEATURED = PROJECTS.filter((p) => p.featured);
 export const MORE = PROJECTS.filter((p) => !p.featured);
