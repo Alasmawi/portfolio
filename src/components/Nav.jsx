@@ -1,15 +1,22 @@
 import { useEffect, useState } from 'react';
 import { FileText } from 'lucide-react';
-import { CV_REQUEST_URL, LINKS } from '../data/navLinks';
+import { LINKS } from '../data/navLinks';
+import { CV_HASH, openCvRequest } from '../lib/cvRequest';
 import { scrollToSection } from '../lib/scrollToSection';
 import { FRAME, SECTION_PAD } from './ui/SectionHeader';
 
-// A bar across the top, from tablet width up; phones use the dock at the
-// bottom, where a thumb is.
+// A bar across the top. On phones it is slim and holds only the logo spot and
+// the CV button, so the sphere has somewhere to dock; the section links stay
+// in the dock at the bottom, where a thumb is.
 //
 // Over the cover it has no ground of its own, so the carmine block runs to the
 // top edge of the window behind it. Once the page has scrolled it takes the ink
 // ground, because from then on it is sitting over body copy.
+// Where the sphere (StrandField) docks once the page has scrolled:
+//   'beside'   a logo spot just left of the name
+//   'replace'  the logo spot alone; the name stays for screen readers only
+const SPHERE_IN_BAR = 'beside';
+
 export default function Nav({ active }) {
   const [scrolled, setScrolled] = useState(false);
   useEffect(() => {
@@ -30,16 +37,19 @@ export default function Nav({ active }) {
 
   return (
     <header
-      className={`fixed inset-x-0 top-0 z-50 hidden transition-colors duration-200 md:block ${SECTION_PAD} ${
+      className={`fixed inset-x-0 top-0 z-50 transition-colors duration-200 ${SECTION_PAD} ${
         scrolled ? 'border-b border-bone/15 bg-ink' : 'border-b border-transparent'
       }`}
     >
-      <nav aria-label="Primary" className={`${FRAME} label flex h-[60px] items-center gap-6 text-bone`}>
-        <a {...link('hero')} className="flex min-h-11 items-center">
-          alasmawi.dev
+      <nav aria-label="Primary" className={`${FRAME} label flex h-12 items-center md:h-[60px] gap-6 text-bone`}>
+        <a {...link('hero')} className="flex min-h-11 items-center gap-3">
+          {/* The sphere settles here as the page scrolls; it is drawn by
+              StrandField, this only holds its place. */}
+          <span data-strand="logo" aria-hidden="true" className="h-8 w-8 shrink-0 md:h-10 md:w-10" />
+          <span className={SPHERE_IN_BAR === 'replace' ? 'sr-only' : undefined}>alasmawi.dev</span>
         </a>
 
-        <ul className="ml-auto flex items-center gap-1 lg:gap-3">
+        <ul className="ml-auto hidden items-center gap-1 md:flex lg:gap-3">
           {LINKS.map(({ id, label }) => {
             const on = active === id;
             return (
@@ -65,7 +75,7 @@ export default function Nav({ active }) {
           </li>
         </ul>
 
-        <a href={CV_REQUEST_URL} aria-label="Request my CV by email" className="flex min-h-9 items-center gap-1.5 border-[1.5px] border-bone/70 px-3 hover:border-bone">
+        <a href={CV_HASH} onClick={openCvRequest} aria-label="Request my CV" className="ml-auto flex min-h-9 items-center gap-1.5 border-[1.5px] md:ml-0 border-bone/70 px-3 hover:border-bone">
           <FileText size={13} aria-hidden="true" />
           CV
         </a>

@@ -26,10 +26,5 @@ export const SECTION_IDS = ['hero', 'focus', ...LINKS.map((l) => l.id), 'contact
 
 export const EMAIL = 'asmawiabdulla0@gmail.com';
 
-// The CV isn't downloadable from the site. Every CV button opens an email
-// asking for it, so I know who has it and can send the current version.
-// A mailto link also works inside LinkedIn's in-app browser, which crashed
-// on the old direct download.
-const CV_SUBJECT = 'CV request';
-const CV_BODY = 'Hi Abdulla,\n\nCould you send me your CV?\n\nName:\nCompany:\nRole:\n';
-export const CV_REQUEST_URL = `mailto:${EMAIL}?subject=${encodeURIComponent(CV_SUBJECT)}&body=${encodeURIComponent(CV_BODY)}`;
+// The CV is requested through a dialog (components/CvRequestDialog.jsx) and
+// sent only after I approve it. See api/cv-request.js.

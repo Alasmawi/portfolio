@@ -3,7 +3,8 @@ import { ArrowUpRight, Check, Copy, FileText, Loader2, Mail, MapPin, Phone, Rota
 import { GithubMark, LinkedinMark } from './ui/BrandIcons';
 import Reveal from './ui/Reveal';
 import { FRAME, SECTION_PAD, SECTION_Y } from './ui/SectionHeader';
-import { CV_REQUEST_URL, EMAIL } from '../data/navLinks';
+import { EMAIL } from '../data/navLinks';
+import { CV_HASH, openCvRequest } from '../lib/cvRequest';
 
 // Messages go through Web3Forms, which emails them to the address the access
 // key was created with. The key is public by design — it can only send to that
@@ -114,13 +115,13 @@ export default function Contact() {
   return (
     // The last section, on the carmine ground: the address set as large as it
     // will go, because writing to it is the one thing this section is for.
-    <section id="contact" className={`on-red relative bg-carmine text-bone ${SECTION_PAD}`}>
-      <div className={`${FRAME} ${SECTION_Y}`}>
+    <section id="contact" className={`on-red relative overflow-hidden bg-carmine text-bone ${SECTION_PAD}`}>
+      <div className={`${FRAME} ${SECTION_Y} relative z-[1]`}>
         <Reveal>
-          <h2 className="display text-[clamp(52px,10.5vw,148px)]">Contact</h2>
+          <h2 className="display text-[clamp(40px,6.2vw,92px)]">Contact</h2>
           <a
             href={`mailto:${EMAIL}`}
-            className="display-sm mt-6 block break-all text-[clamp(24px,5.2vw,76px)] underline decoration-bone/40 decoration-2 underline-offset-[0.14em] transition-colors hover:decoration-bone"
+            className="mt-5 block w-fit max-w-full break-all text-[clamp(20px,2.6vw,34px)] font-medium underline decoration-bone/40 decoration-1 underline-offset-[0.22em] transition-colors hover:decoration-bone"
           >
             {EMAIL}
           </a>
@@ -153,9 +154,9 @@ export default function Contact() {
                 </li>
               ))}
               <li>
-                <a href={CV_REQUEST_URL} className="flex min-h-11 items-center gap-3 text-[15.5px] hover:underline">
+                <a href={CV_HASH} onClick={openCvRequest} className="flex min-h-11 items-center gap-3 text-[15.5px] hover:underline">
                   <FileText size={16} className="shrink-0" />
-                  Request my CV by email
+                  Request my CV
                 </a>
               </li>
               <li className="flex min-h-11 items-center gap-3 text-[15.5px] text-bone/85">

@@ -1,6 +1,6 @@
-// `color` is the institution's own identity colour, carried over from the
-// original site — Reboot's tiffany and UoB's gold. They mark *whose* entry this
-// is, which is a different job from the site's rose accent.
+// `color` used to be each institution's own colour (UoB gold, Reboot teal).
+// Both are a quiet bone now: two extra hues on one section was noise, and the
+// school's name already says whose entry it is.
 //
 // `from`/`to` are years and drive the parallel-tracks figure in Education.jsx;
 // the text matches the CV's Education section.
@@ -9,7 +9,7 @@ export const EDUCATION = [
     id: 'uob',
     school: 'University of Bahrain',
     short: 'UoB',
-    color: '#C9A227',
+    color: '#C8C2B6',
     degree: 'B.Sc. Computer Science',
     track: 'Cloud Computing',
     period: '2022 - 2026',
@@ -28,7 +28,7 @@ export const EDUCATION = [
     id: 'reboot',
     school: 'Reboot Coding Institute',
     short: 'Reboot01',
-    color: '#1CCFC9',
+    color: '#C8C2B6',
     degree: 'Full Stack Development',
     track: 'DevOps specialization',
     period: '2024 - 2026',

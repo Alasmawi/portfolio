@@ -20,7 +20,7 @@ const OVERLAP_FROM = Math.max(...EDUCATION.map((e) => e.from));
 function ParallelTracks() {
   const totalMonths = REBOOT_JOURNEY.reduce((n, s) => n + s.months, 0);
   return (
-    <div className="glass-pane mt-10 hidden p-8 md:block" aria-hidden="true">
+    <div data-strand="card" className="glass-pane mt-10 hidden p-8 md:block" aria-hidden="true">
       <div className="relative">
         <div
           className="absolute inset-y-0 bg-white/[0.04]"
@@ -128,7 +128,7 @@ export default function Education() {
         <div className="mt-6 grid gap-3 md:mt-4 md:gap-4 lg:grid-cols-2">
           {EDUCATION.map((entry, i) => (
             <Reveal key={entry.id} delay={0.1 + i * 0.05} className="h-full">
-              <article className="glass-pane flex h-full flex-col p-5 sm:p-8">
+              <article data-strand="card" className="glass-pane flex h-full flex-col p-5 sm:p-8">
                 <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
                   <p className="label" style={{ color: entry.color }}>
                     {entry.school}

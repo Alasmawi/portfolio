@@ -19,11 +19,10 @@ export const EXPERIENCE = [
     org: 'Bahrain Shura Council',
     context: 'Networks & Information Security department',
     logo: null,
-    color: '#CE1126',
-    // Bahrain red is 3.13:1 on this ground — fine for a dot or a bar, which
-    // only need 3:1 as non-text UI, but it fails as text. This is the same
-    // hue lightened to clear 4.5:1.
-    colorText: '#EA5F70',
+    // The site's one accent marks the current role; finished roles are grey.
+    // #f0506a is carmine lightened to clear 4.5:1 as text on ink.
+    color: '#F0506A',
+    colorText: '#F0506A',
     start: '2026-07-01',
     end: null,
     points: [
@@ -43,9 +42,8 @@ export const EXPERIENCE = [
     org: 'AWS Cloud Innovation Center (CIC)',
     context: 'AWS CIC Bahrain · University of Bahrain',
     logo: null,
-    color: '#F2A93B',
-    // Same hue, used for text. Marks only need 3:1; text needs 4.5:1.
-    colorText: '#F2A93B',
+    color: '#A3A4AB',
+    colorText: '#A3A4AB',
     start: '2026-02-01',
     end: '2026-06-30',
     points: [

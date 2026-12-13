@@ -66,7 +66,7 @@ function JobCard({ job }) {
   const indent = job.logo ? '' : 'sm:pl-[22px]';
 
   return (
-    <article className="glass-pane flex h-full flex-col p-5 sm:p-8">
+    <article data-strand="card" className="glass-pane flex h-full flex-col p-5 sm:p-8">
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
         <p className="font-mono text-[11.5px] text-text-muted">{formatRange(job)}</p>
         {job.end ? (
@@ -162,7 +162,7 @@ export default function Experience() {
             one axis. Desktop only — on a phone the dates on each card say the
             same thing in a fraction of the height. */}
         <Reveal delay={0.1}>
-          <div className="glass-pane mt-10 hidden p-8 md:block">
+          <div data-strand="card" className="glass-pane mt-10 hidden p-8 md:block">
             <div className="relative mb-2.5 h-4 font-mono text-[10.5px] uppercase tracking-wider text-text-dim">
               {TICKS.map((t, i) => (
                 <span

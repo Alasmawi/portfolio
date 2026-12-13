@@ -534,6 +534,7 @@ function FeaturedRow({ project, onOpen }) {
       onPointerEnter={() => canHover.current && setHovered(true)}
       onPointerLeave={() => setHovered(false)}
       aria-label={`Open ${project.name}`}
+      data-strand="card"
       className="group grid w-full grid-cols-[minmax(0,1fr)_116px] items-center gap-x-4 border-t border-bone/15 py-4 text-left sm:grid-cols-[minmax(0,1fr)_200px] md:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)_minmax(200px,300px)] md:gap-x-10 md:py-7"
     >
       <span className="block min-w-0">
@@ -742,7 +743,7 @@ export default function ProjectBrowser() {
               </p>
             </div>
           </div>
-          <div className="glass-pane overflow-hidden rounded-none">
+          <div data-strand="card" className="glass-pane overflow-hidden rounded-none">
             <div className="flex items-center justify-between gap-3 border-b border-white/[0.08] px-3.5 py-2.5">
               <p className="text-[13px] text-text-muted">{MORE.length} repositories</p>
               <div

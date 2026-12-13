@@ -6,12 +6,12 @@
   "redirects": [
     {
       "source": "/Abdulla_Alasmawi_CV.pdf",
-      "destination": "/#contact",
+      "destination": "/#cv",
       "permanent": false
     },
     {
       "source": "/cv",
-      "destination": "/#contact",
+      "destination": "/#cv",
       "permanent": false
     },
     {
@@ -35,7 +35,7 @@
       "destination": "/v1/index.html"
     },
     {
-      "source": "/(.*)",
+      "source": "/((?!api/).*)",
       "destination": "/index.html"
     }
   ]

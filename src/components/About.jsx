@@ -1,7 +1,7 @@
 import { FileText } from 'lucide-react';
 import Reveal from './ui/Reveal';
 import { FRAME, SECTION_PAD, SECTION_Y } from './ui/SectionHeader';
-import { CV_REQUEST_URL } from '../data/navLinks';
+import { CV_HASH, openCvRequest } from '../lib/cvRequest';
 
 // The facts a recruiter scans for, as a short list under the prose. Everything
 // here is a fact stated elsewhere on the page.
@@ -21,7 +21,7 @@ export default function About() {
     <section id="about" className={`on-bone relative bg-bone text-ink ${SECTION_Y} ${SECTION_PAD}`}>
       <div className={`${FRAME} grid gap-x-16 gap-y-8 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)]`}>
         <Reveal>
-          <h2 className="display text-[clamp(46px,8.2vw,124px)]">
+          <h2 className="display text-[clamp(40px,5.6vw,84px)]">
             Full-stack
             <br />
             engineer,
@@ -65,7 +65,7 @@ export default function About() {
             <a href="#contact" className="btn btn-primary">
               Get in touch
             </a>
-            <a href={CV_REQUEST_URL} className="btn btn-ghost glass-control">
+            <a href={CV_HASH} onClick={openCvRequest} className="btn btn-ghost glass-control">
               <FileText size={15} aria-hidden="true" />
               Request CV
             </a>

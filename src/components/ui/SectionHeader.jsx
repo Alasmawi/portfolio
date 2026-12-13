@@ -7,7 +7,7 @@ export default function SectionHeader({ title, lead, children, className = '' })
   return (
     <Reveal className={className}>
       <div className="flex flex-wrap items-end justify-between gap-x-12 gap-y-4">
-        <h2 className="display text-[clamp(52px,10.5vw,148px)]">{title}</h2>
+        <h2 data-strand="title" className="display text-[clamp(40px,6.2vw,92px)]">{title}</h2>
         {lead && (
           <p className="max-w-[40ch] text-pretty text-[15px] leading-relaxed opacity-70 md:pb-2 md:text-base">{lead}</p>
         )}

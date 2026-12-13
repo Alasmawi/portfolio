@@ -48,6 +48,7 @@ export default function FocusPillars() {
                   type="button"
                   onClick={() => setOpen(on ? null : pillar.id)}
                   aria-expanded={on}
+                  data-strand="card"
                   className="flex w-full items-center justify-between gap-3 py-4 text-left sm:pointer-events-none sm:py-0"
                 >
                   <h3 className="display-sm text-[26px] sm:text-[30px] lg:text-[34px]">{pillar.label}</h3>
