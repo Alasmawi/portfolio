@@ -17,8 +17,8 @@ import {
   X,
 } from 'lucide-react';
 import Reveal from './ui/Reveal';
-import Spine, { SpineNode } from './ui/Spine';
 import SectionHeader, { FRAME, SECTION_PAD, SECTION_Y } from './ui/SectionHeader';
+import Exhibition from '../showcase/Exhibition';
 import RingGallery from './ui/RingGallery';
 import ScreenGallery from './ui/ScreenGallery';
 import HardwareStrip from './ui/HardwareStrip';
@@ -479,83 +479,6 @@ function ProjectModal({ project, onClose }) {
   );
 }
 
-// A featured project's picture. On a pointer device the recording plays while
-// the card is hovered — the reader sees the thing running without opening it —
-// and nothing is fetched until they do.
-function CardMedia({ project, hovered, className = '' }) {
-  const thumb = thumbOf(project);
-  return (
-    <span className={`relative block overflow-hidden bg-black/30 ${className}`}>
-      <span className="absolute inset-0 flex items-center justify-center text-text-dim/45">
-        <Film size={20} />
-      </span>
-      {thumb && (
-        <img
-          src={thumb}
-          alt=""
-          loading="lazy"
-          decoding="async"
-          /* object-top: these are screenshots of running apps, and the part
-             worth seeing is the header and first rows, at the top. */
-          className="relative h-full w-full object-cover object-top transition-transform duration-500 group-hover:scale-[1.025]"
-        />
-      )}
-      {project.video && hovered && (
-        <video
-          src={project.video}
-          className="absolute inset-0 h-full w-full object-cover object-top"
-          autoPlay
-          muted
-          loop
-          playsInline
-          aria-hidden="true"
-        />
-      )}
-    </span>
-  );
-}
-
-// A featured project, as a row of the index: who it was for, its name set
-// large, one sentence, the stack, and a picture. The whole row opens the
-// dialog. On a pointer device the recording plays in the picture while the row
-// is hovered.
-//
-// A phone gets the name and the picture only; the sentence is in the dialog,
-// and five rows of full copy was three screens of scrolling.
-function FeaturedRow({ project, onOpen }) {
-  const [hovered, setHovered] = useState(false);
-  const canHover = useRef(
-    typeof window !== 'undefined' && window.matchMedia('(hover: hover) and (pointer: fine)').matches
-  );
-
-  return (
-    <button
-      type="button"
-      onClick={() => onOpen(project.id)}
-      onPointerEnter={() => canHover.current && setHovered(true)}
-      onPointerLeave={() => setHovered(false)}
-      aria-label={`Open ${project.name}`}
-      data-strand="card"
-      className="group grid w-full grid-cols-[minmax(0,1fr)_116px] items-center gap-x-4 border-t border-bone/15 py-4 text-left sm:grid-cols-[minmax(0,1fr)_200px] md:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)_minmax(200px,300px)] md:gap-x-10 md:py-7"
-    >
-      <span className="block min-w-0">
-        <span className="label block text-accent-body">{project.context}</span>
-        <span className="mt-2 flex items-center">
-          <SpineNode />
-          <span className="display-sm min-w-0 text-[30px] transition-colors group-hover:text-accent-bright sm:text-[40px] lg:text-[clamp(44px,4.6vw,72px)]">
-            {project.name}
-          </span>
-        </span>
-      </span>
-      <span className="hidden min-w-0 md:block">
-        <span className="block text-[15.5px] leading-relaxed text-text-primary/75">{project.summary}</span>
-        <span className="mt-3 block font-mono text-[12px] text-text-dim">{project.tags.slice(0, 4).join(' · ')}</span>
-      </span>
-      <CardMedia project={project} hovered={hovered} className="aspect-[16/10] w-full" />
-    </button>
-  );
-}
-
 // The explorer, the way an editor draws one: the pillars as directories, the
 // projects as files, a twisty and an indent guide per level. Open on arrival —
 // a tree that starts collapsed hides the point of showing a tree.
@@ -586,7 +509,7 @@ function FileTree({ selectedId, onSelect }) {
                 role="treeitem"
                 aria-expanded={open}
                 onClick={() => toggle(folder.id)}
-                className="flex w-full items-center gap-1.5 rounded px-2 py-[5px] text-left text-text-muted transition-colors hover:bg-white/[0.05] hover:text-text-primary"
+                className="flex w-full items-center gap-1.5 px-2 py-[5px] text-left text-text-muted transition-colors hover:bg-white/[0.05] hover:text-text-primary"
               >
                 <ChevronRight size={13} className={`shrink-0 transition-transform duration-150 ${open ? 'rotate-90' : ''}`} />
                 {open ? (
@@ -653,7 +576,7 @@ function RepoGrid({ onSelect }) {
             <button
               type="button"
               onClick={() => onSelect(p.id)}
-              className="group flex w-full flex-col overflow-hidden rounded-2xl bg-white/[0.045] text-left shadow-[inset_0_0_0_1px_rgb(239_233_221_/_0.12)] transition-colors hover:bg-white/[0.08] hover:shadow-[inset_0_0_0_1px_rgb(240_80_106_/_0.55)]"
+              className="group flex w-full flex-col overflow-hidden bg-white/[0.045] text-left shadow-[inset_0_0_0_1px_rgb(239_233_221_/_0.12)] transition-colors hover:bg-white/[0.08] hover:shadow-[inset_0_0_0_1px_rgb(240_80_106_/_0.55)]"
             >
               <span className="relative block aspect-[16/9] w-full overflow-hidden bg-black/25">
                 <span className="absolute inset-0 flex items-center justify-center text-text-dim/45">
@@ -729,68 +652,55 @@ export default function ProjectBrowser() {
           lead="Two systems built for government organizations in Bahrain, followed by personal and program projects. Each one opens with a demo, screenshots or its architecture."
         />
 
-        <Spine className="mt-6 md:mt-10">
-          <div className="border-b border-bone/15">
-            {FEATURED.map((p, i) => (
-              <Reveal key={p.id} delay={0.03 * i}>
-                <FeaturedRow project={p} onOpen={select} />
-              </Reveal>
-            ))}
-          </div>
-        </Spine>
+        <div className="mt-10 md:mt-16">
+          <Exhibition projects={FEATURED} onOpen={select} />
+        </div>
 
-        <Spine className="mt-12 md:mt-20">
-          <Reveal delay={0.05}>
-            <div data-strand="card">
-              <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
-                <div>
-                  <div className="flex items-center">
-                    <SpineNode />
-                    <h3 className="display-sm text-[34px] sm:text-[44px]">More projects</h3>
-                  </div>
-                  <p className="mt-2 max-w-[60ch] text-[15px] text-text-primary/65">
-                    A web server, a shell, a ray tracer, games and a front-end framework, each written without the
-                    library that usually does the work.
-                  </p>
-                </div>
-              </div>
-              <div className="glass-pane overflow-hidden rounded-none">
-                <div className="flex items-center justify-between gap-3 border-b border-white/[0.08] px-3.5 py-2.5">
-                  <p className="text-[13px] text-text-muted">{MORE.length} repositories</p>
-                  <div
-                    role="group"
-                    aria-label="Repository layout"
-                    className="flex items-center gap-0.5 rounded-none bg-white/[0.06] p-0.5 shadow-[inset_0_0_0_1px_rgb(239_233_221_/_0.12)]"
-                  >
-                    {VIEWS.map(({ id, label, Icon }) => {
-                      const on = view === id;
-                      return (
-                        <button
-                          key={id}
-                          type="button"
-                          onClick={() => setView(id)}
-                          aria-pressed={on}
-                          title={label}
-                          className={`flex h-8 w-9 items-center justify-center rounded-none transition-colors ${
-                            on ? 'bg-white/[0.14] text-text-primary' : 'text-text-muted hover:text-text-primary'
-                          }`}
-                        >
-                          <Icon size={14} />
-                          <span className="sr-only">{label}</span>
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-                {view === 'files' ? (
-                  <FileTree selectedId={selectedId} onSelect={select} />
-                ) : (
-                  <RepoGrid onSelect={select} />
-                )}
+        <Reveal delay={0.05} className="mt-20 block md:mt-28">
+          <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
+            <div>
+              <h3 className="display-sm text-[34px] sm:text-[44px]">More projects</h3>
+              <p className="mt-2 max-w-[60ch] text-[15px] text-text-primary/65">
+                A web server, a shell, a ray tracer, games and a front-end framework, each written without the
+                library that usually does the work.
+              </p>
+            </div>
+          </div>
+          <div data-strand="card" className="glass-pane overflow-hidden rounded-none">
+            <div className="flex items-center justify-between gap-3 border-b border-white/[0.08] px-3.5 py-2.5">
+              <p className="text-[13px] text-text-muted">{MORE.length} repositories</p>
+              <div
+                role="group"
+                aria-label="Repository layout"
+                className="flex items-center gap-0.5 rounded-none bg-white/[0.06] p-0.5 shadow-[inset_0_0_0_1px_rgb(239_233_221_/_0.12)]"
+              >
+                {VIEWS.map(({ id, label, Icon }) => {
+                  const on = view === id;
+                  return (
+                    <button
+                      key={id}
+                      type="button"
+                      onClick={() => setView(id)}
+                      aria-pressed={on}
+                      title={label}
+                      className={`flex h-8 w-9 items-center justify-center rounded-none transition-colors ${
+                        on ? 'bg-white/[0.14] text-text-primary' : 'text-text-muted hover:text-text-primary'
+                      }`}
+                    >
+                      <Icon size={14} />
+                      <span className="sr-only">{label}</span>
+                    </button>
+                  );
+                })}
               </div>
             </div>
-          </Reveal>
-        </Spine>
+            {view === 'files' ? (
+              <FileTree selectedId={selectedId} onSelect={select} />
+            ) : (
+              <RepoGrid onSelect={select} />
+            )}
+          </div>
+        </Reveal>
       </div>
 
       <ProjectModal project={openProjectData} onClose={closeModal} />

@@ -289,7 +289,7 @@ export default function StrandField({ palette = 'carmine', look = 'particles' })
     // section lays its items along a spine (data-strand="spine"): its strands
     // run down the spine together and peel off one by one to a node beside
     // each item (data-strand="node"), so the bundle thins as it goes down.
-    // A section without a spine falls back to threads along its heading.
+    // A section without a spine lays them across its cards' top edges.
     let nodes = []; // the node dots to draw: page coordinates and section
     const sections = () => {
       const sy = window.scrollY;
@@ -317,13 +317,39 @@ export default function StrandField({ palette = 'carmine', look = 'particles' })
           }
         }
         if (!targets.length) {
-          const title = sec.querySelector('[data-strand="title"]');
-          if (!title) return 0;
-          const r = title.getBoundingClientRect();
-          const y = r.bottom + 12 + sy;
+          // No spine: the strands lie as threads across the top edges of the
+          // section's first cards (exhibition frames, large bento cells), each
+          // taking a stretch and overlapping its neighbours a little, so they
+          // read as threads laid across the work, not as a ruler.
+          let cards = [...sec.querySelectorAll('[data-strand="card"]')]
+            .map((el) => ({ el, r: el.getBoundingClientRect() }))
+            .filter((c) => c.r.width > 2 && c.r.height > 2)
+            .sort((p, q) => p.r.top - q.r.top || p.r.left - q.r.left)
+            .slice(0, 4);
+          if (!cards.length) {
+            const title = sec.querySelector('[data-strand="title"]');
+            if (!title) return 0;
+            const r = title.getBoundingClientRect();
+            cards = [{ el: null, r: { left: r.left, right: r.right, top: r.bottom + 12, width: r.width } }];
+          }
+          const edges = cards.map((c) => {
+            const inset = Math.min(20, c.r.width * 0.06);
+            return { el: c.el, x0: c.r.left + inset, x1: c.r.right - inset, y: c.r.top + sy };
+          });
+          const span = edges.reduce((n, e) => n + (e.x1 - e.x0), 0);
+          const slot = span / mine.length;
           mine.forEach((f, i) => {
-            const slot = r.width / mine.length;
-            f.goal = { ax: r.left + i * slot, ay: y, by: y, cx: r.left + (i + 1.6) * slot, el: null };
+            let d = (i + 0.5) * slot;
+            for (const e of edges) {
+              const len = e.x1 - e.x0;
+              if (d <= len) {
+                const half = Math.min(slot * 0.9, len / 2);
+                const mid = e.x0 + d;
+                f.goal = { ax: Math.max(e.x0, mid - half), ay: e.y, by: e.y, cx: Math.min(e.x1, mid + half), el: e.el };
+                return;
+              }
+              d -= len;
+            }
           });
           return rel;
         }
@@ -482,7 +508,9 @@ export default function StrandField({ palette = 'carmine', look = 'particles' })
               const [rx, ry, nx0, ny0] = restAt(f.rest, k);
               const drift = Math.sin(k * 13 + f.wob * 2 + t) * 1.2 + Math.sin(k * 9 + f.wob + t * 0.7) * 0.8 + wob;
               const tx = rx + nx0 * drift;
-              const ty = ry - pageY + ny0 * drift;
+              // A thread laid across a card edge arches a little off it.
+              const bow = f.rest.by - f.rest.ay < 1 ? 2 + Math.sin(Math.PI * k) * (6 + 4 * Math.sin(f.wob + t * 0.5)) : 0;
+              const ty = ry - pageY + ny0 * drift - bow;
               if (wq < 0.5) {
                 const q = easeInOut(wq * 2);
                 x += (ex - x) * q;
