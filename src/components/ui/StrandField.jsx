@@ -87,6 +87,24 @@ const bez = (a, b, c, d, q) => {
   return v * v * v * a + 3 * v * v * q * b + 3 * v * q * q * c + q * q * q * d;
 };
 
+// A resting strand's path: down the spine from (ax, ay) to the node's height
+// by, round a soft corner, then out along the branch to cx. A path with
+// ay === by is a plain horizontal thread (a section with no spine).
+const CORNER = 16;
+function restAt(r, k) {
+  const rad = Math.max(0, Math.min(CORNER, r.by - r.ay, r.cx - r.ax));
+  const L1 = Math.max(0, r.by - rad - r.ay);
+  const L2 = (Math.PI / 2) * rad;
+  const L3 = Math.max(0, r.cx - r.ax - rad);
+  const d = k * (L1 + L2 + L3);
+  if (d <= L1) return [r.ax, r.ay + d, 1, 0]; // x, y, and the normal
+  if (d <= L1 + L2) {
+    const a = (d - L1) / (rad || 1);
+    return [r.ax + rad - rad * Math.cos(a), r.by - rad + rad * Math.sin(a), Math.cos(a), -Math.sin(a)];
+  }
+  return [r.ax + rad + (d - L1 - L2), r.by, 0, -1];
+}
+
 function makeFibres() {
   const fibres = [];
   for (let i = 0; i < N; i++) {
@@ -111,9 +129,7 @@ function makeFibres() {
       sent: i % KEEP_EVERY !== 0,
       mix: rand(0, 1), // colour look: where it sits between carmine and rose
       seed: Float32Array.from({ length: PLIES * PER_PLY }, () => Math.random()),
-      tx: null, // resting segment on a card: x0..x1 at y (page px)
-      tx1: null,
-      ty: null,
+      rest: null, // resting path, page px: down the spine from (ax, ay) to by, then out to cx
       card: null,
       xs: new Float32Array(M),
       ys: new Float32Array(M),
@@ -269,48 +285,56 @@ export default function StrandField({ palette = 'carmine', look = 'particles' })
     };
 
     // For each section: how far its strands are out (0..1), and where they
-    // rest, in page coordinates, so they scroll away with their cards. Each
-    // takes a stretch of the top edge of one of the section's first cards,
-    // overlapping its neighbours a little, so they read as threads laid
-    // across the cards, not as a ruler.
+    // rest, in page coordinates, so they scroll away with their cards. A
+    // section lays its items along a spine (data-strand="spine"): its strands
+    // run down the spine together and peel off one by one to a node beside
+    // each item (data-strand="node"), so the bundle thins as it goes down.
+    // A section without a spine falls back to threads along its heading.
+    let nodes = []; // the node dots to draw: page coordinates and section
     const sections = () => {
       const sy = window.scrollY;
+      nodes = [];
       return SECTIONS.map((id, g) => {
         const sec = document.getElementById(id);
         if (!sec) return 0;
         const sr = sec.getBoundingClientRect();
         const rel = smooth01((h * 0.8 - sr.top) / (h * 0.35));
         const mine = fibres.filter((f) => f.sent && f.group === g);
-        if (rel <= 0 && mine.every((f) => f.tx !== null)) return 0;
-        let cards = [...sec.querySelectorAll('[data-strand="card"]')]
-          .map((el) => ({ el, r: el.getBoundingClientRect() }))
-          .filter((c) => c.r.width > 2 && c.r.height > 2)
-          .sort((p, q) => p.r.top - q.r.top || p.r.left - q.r.left)
-          .slice(0, 4);
-        if (!cards.length) {
+        if (sr.bottom < -h || sr.top > h * 2) {
+          if (mine.every((f) => f.rest)) return rel > 0 ? rel : 0;
+        }
+        const targets = [];
+        for (const spine of sec.querySelectorAll('[data-strand="spine"]')) {
+          const s = spine.getBoundingClientRect();
+          if (s.height < 2) continue;
+          const x = s.left + s.width / 2;
+          for (const el of spine.parentElement.querySelectorAll('[data-strand="card"]')) {
+            const c = el.getBoundingClientRect();
+            if (c.width < 2 || c.height < 2) continue;
+            const n = el.querySelector('[data-strand="node"]')?.getBoundingClientRect();
+            const ny = n && n.height >= 0 && n.top > c.top - 1 ? n.top + n.height / 2 : c.top + 28;
+            targets.push({ el, x, top: s.top + sy, y: ny + sy, end: c.left - 6 });
+          }
+        }
+        if (!targets.length) {
           const title = sec.querySelector('[data-strand="title"]');
           if (!title) return 0;
           const r = title.getBoundingClientRect();
-          cards = [{ el: null, r: { left: r.left, right: r.right, top: r.bottom + 12, width: r.width } }];
+          const y = r.bottom + 12 + sy;
+          mine.forEach((f, i) => {
+            const slot = r.width / mine.length;
+            f.goal = { ax: r.left + i * slot, ay: y, by: y, cx: r.left + (i + 1.6) * slot, el: null };
+          });
+          return rel;
         }
-        const edges = cards.map((c) => {
-          const inset = Math.min(20, c.r.width * 0.06);
-          return { el: c.el, x0: c.r.left + inset, x1: c.r.right - inset, y: c.r.top + sy };
-        });
-        const span = edges.reduce((n, e) => n + (e.x1 - e.x0), 0);
-        const slot = span / mine.length;
+        targets.sort((p, q) => p.y - q.y);
+        for (const tg of targets) nodes.push({ x: tg.x, y: tg.y, g });
+        // Strand i goes to node i (wrapping when there are more strands than
+        // nodes); each keeps its own lane on the spine, so the bundle braids.
         mine.forEach((f, i) => {
-          let d = (i + 0.5) * slot;
-          for (const e of edges) {
-            const len = e.x1 - e.x0;
-            if (d <= len) {
-              const half = Math.min(slot * 0.9, len / 2);
-              const mid = e.x0 + d;
-              f.goal = { x0: Math.max(e.x0, mid - half), x1: Math.min(e.x1, mid + half), y: e.y, el: e.el };
-              return;
-            }
-            d -= len;
-          }
+          const tg = targets[i % targets.length];
+          const lane = (i - (mine.length - 1) / 2) * 1.3;
+          f.goal = { ax: tg.x + lane, ay: tg.top, by: tg.y, cx: Math.max(tg.x + lane + 4, tg.end), el: tg.el };
         });
         return rel;
       });
@@ -393,17 +417,11 @@ export default function StrandField({ palette = 'carmine', look = 'particles' })
 
       for (const f of fibres) {
         if (f.sent && f.goal) {
-          if (f.tx === null) {
-            f.tx = f.goal.x0;
-            f.tx1 = f.goal.x1;
-            f.ty = f.goal.y;
-          }
+          if (!f.rest) f.rest = { ...f.goal };
           // Glides to its new place if the cards move (a section's tilt as it
-          // arrives, a layout change).
+          // arrives, a fold opening, a layout change).
           const g = still ? 1 : 0.15;
-          f.tx += (f.goal.x0 - f.tx) * g;
-          f.tx1 += (f.goal.x1 - f.tx1) * g;
-          f.ty += (f.goal.y - f.ty) * g;
+          for (const key of ['ax', 'ay', 'by', 'cx']) f.rest[key] += (f.goal[key] - f.rest[key]) * g;
           f.card = f.goal.el;
         }
         const Lout = f.sent ? smooth01((rel[f.group] ?? 0) * 1.3 - f.order * 0.3) : 0;
@@ -455,14 +473,16 @@ export default function StrandField({ palette = 'carmine', look = 'particles' })
           // swinging toward the viewer in depth mid-flight. The free end
           // leads; the end nearest the sphere goes last. On landing it
           // wobbles briefly and settles.
-          if (Lout > 0) {
+          if (Lout > 0 && f.rest) {
             const wq = smooth01(Lout * 1.6 - (1 - k) * 0.6);
             if (wq > 0) {
               const since = f.settleT >= 0 ? t - f.settleT : 99;
               const wob = WOBBLE_PX * Math.exp(-since * 2.4) * Math.sin(since * 9 + k * 5) * Math.sin(Math.PI * k);
-              const tx = f.tx + (f.tx1 - f.tx) * k + Math.sin(k * 9 + f.wob + t * 0.7) * 1.2;
-              const ty =
-                f.ty - pageY - 2 - Math.sin(Math.PI * k) * (6 + 4 * Math.sin(f.wob + t * 0.5)) + Math.sin(k * 13 + f.wob * 2 + t) * 1.2 + wob;
+              // At rest it breathes a little across its own line.
+              const [rx, ry, nx0, ny0] = restAt(f.rest, k);
+              const drift = Math.sin(k * 13 + f.wob * 2 + t) * 1.2 + Math.sin(k * 9 + f.wob + t * 0.7) * 0.8 + wob;
+              const tx = rx + nx0 * drift;
+              const ty = ry - pageY + ny0 * drift;
               if (wq < 0.5) {
                 const q = easeInOut(wq * 2);
                 x += (ex - x) * q;
@@ -600,8 +620,30 @@ export default function StrandField({ palette = 'carmine', look = 'particles' })
       const scale = Math.min(1, S.R / 120) * 0.6 + 0.4;
       if (look === 'particles') drawParticles(S, G, scale, onBone, ctxFor);
       else drawLines(S, G, scale, onBone, ctxFor);
+      drawNodes();
       bctx.globalAlpha = fctx.globalAlpha = 1;
       bctx.globalCompositeOperation = fctx.globalCompositeOperation = 'source-over';
+    }
+
+    // A node beside each item on a spine, lit as its section's strands land.
+    function drawNodes() {
+      const pageY = window.scrollY;
+      bctx.globalCompositeOperation = 'source-over';
+      for (const n of nodes) {
+        const a = smooth01((groupP[n.g] ?? 0) * 1.6 - 0.6);
+        const y = n.y - pageY;
+        if (a <= 0.01 || y < -20 || y > h + 20) continue;
+        bctx.globalAlpha = a * 0.8;
+        bctx.globalCompositeOperation = 'lighter';
+        bctx.drawImage(LIGHT, n.x - 12, y - 12, 24, 24);
+        bctx.globalCompositeOperation = 'source-over';
+        bctx.globalAlpha = a;
+        bctx.fillStyle = `rgb(${C.core})`;
+        bctx.beginPath();
+        bctx.arc(n.x, y, 3.2, 0, TAU);
+        bctx.fill();
+      }
+      bctx.globalAlpha = 1;
     }
 
     // Colour look: silk lines, each strand somewhere between deep carmine and

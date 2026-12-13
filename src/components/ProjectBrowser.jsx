@@ -17,6 +17,7 @@ import {
   X,
 } from 'lucide-react';
 import Reveal from './ui/Reveal';
+import Spine, { SpineNode } from './ui/Spine';
 import SectionHeader, { FRAME, SECTION_PAD, SECTION_Y } from './ui/SectionHeader';
 import RingGallery from './ui/RingGallery';
 import ScreenGallery from './ui/ScreenGallery';
@@ -539,8 +540,11 @@ function FeaturedRow({ project, onOpen }) {
     >
       <span className="block min-w-0">
         <span className="label block text-accent-body">{project.context}</span>
-        <span className="display-sm mt-2 block text-[30px] transition-colors group-hover:text-accent-bright sm:text-[40px] lg:text-[clamp(44px,4.6vw,72px)]">
-          {project.name}
+        <span className="mt-2 flex items-center">
+          <SpineNode />
+          <span className="display-sm min-w-0 text-[30px] transition-colors group-hover:text-accent-bright sm:text-[40px] lg:text-[clamp(44px,4.6vw,72px)]">
+            {project.name}
+          </span>
         </span>
       </span>
       <span className="hidden min-w-0 md:block">
@@ -725,59 +729,68 @@ export default function ProjectBrowser() {
           lead="Two systems built for government organizations in Bahrain, followed by personal and program projects. Each one opens with a demo, screenshots or its architecture."
         />
 
-        <div className="mt-6 border-b border-bone/15 md:mt-10">
-          {FEATURED.map((p, i) => (
-            <Reveal key={p.id} delay={0.03 * i}>
-              <FeaturedRow project={p} onOpen={select} />
-            </Reveal>
-          ))}
-        </div>
-
-        <Reveal delay={0.05} className="mt-12 block md:mt-20">
-          <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
-            <div>
-              <h3 className="display-sm text-[34px] sm:text-[44px]">More projects</h3>
-              <p className="mt-2 max-w-[60ch] text-[15px] text-text-primary/65">
-                A web server, a shell, a ray tracer, games and a front-end framework, each written without the
-                library that usually does the work.
-              </p>
-            </div>
+        <Spine className="mt-6 md:mt-10">
+          <div className="border-b border-bone/15">
+            {FEATURED.map((p, i) => (
+              <Reveal key={p.id} delay={0.03 * i}>
+                <FeaturedRow project={p} onOpen={select} />
+              </Reveal>
+            ))}
           </div>
-          <div data-strand="card" className="glass-pane overflow-hidden rounded-none">
-            <div className="flex items-center justify-between gap-3 border-b border-white/[0.08] px-3.5 py-2.5">
-              <p className="text-[13px] text-text-muted">{MORE.length} repositories</p>
-              <div
-                role="group"
-                aria-label="Repository layout"
-                className="flex items-center gap-0.5 rounded-none bg-white/[0.06] p-0.5 shadow-[inset_0_0_0_1px_rgb(239_233_221_/_0.12)]"
-              >
-                {VIEWS.map(({ id, label, Icon }) => {
-                  const on = view === id;
-                  return (
-                    <button
-                      key={id}
-                      type="button"
-                      onClick={() => setView(id)}
-                      aria-pressed={on}
-                      title={label}
-                      className={`flex h-8 w-9 items-center justify-center rounded-none transition-colors ${
-                        on ? 'bg-white/[0.14] text-text-primary' : 'text-text-muted hover:text-text-primary'
-                      }`}
-                    >
-                      <Icon size={14} />
-                      <span className="sr-only">{label}</span>
-                    </button>
-                  );
-                })}
+        </Spine>
+
+        <Spine className="mt-12 md:mt-20">
+          <Reveal delay={0.05}>
+            <div data-strand="card">
+              <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
+                <div>
+                  <div className="flex items-center">
+                    <SpineNode />
+                    <h3 className="display-sm text-[34px] sm:text-[44px]">More projects</h3>
+                  </div>
+                  <p className="mt-2 max-w-[60ch] text-[15px] text-text-primary/65">
+                    A web server, a shell, a ray tracer, games and a front-end framework, each written without the
+                    library that usually does the work.
+                  </p>
+                </div>
+              </div>
+              <div className="glass-pane overflow-hidden rounded-none">
+                <div className="flex items-center justify-between gap-3 border-b border-white/[0.08] px-3.5 py-2.5">
+                  <p className="text-[13px] text-text-muted">{MORE.length} repositories</p>
+                  <div
+                    role="group"
+                    aria-label="Repository layout"
+                    className="flex items-center gap-0.5 rounded-none bg-white/[0.06] p-0.5 shadow-[inset_0_0_0_1px_rgb(239_233_221_/_0.12)]"
+                  >
+                    {VIEWS.map(({ id, label, Icon }) => {
+                      const on = view === id;
+                      return (
+                        <button
+                          key={id}
+                          type="button"
+                          onClick={() => setView(id)}
+                          aria-pressed={on}
+                          title={label}
+                          className={`flex h-8 w-9 items-center justify-center rounded-none transition-colors ${
+                            on ? 'bg-white/[0.14] text-text-primary' : 'text-text-muted hover:text-text-primary'
+                          }`}
+                        >
+                          <Icon size={14} />
+                          <span className="sr-only">{label}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+                {view === 'files' ? (
+                  <FileTree selectedId={selectedId} onSelect={select} />
+                ) : (
+                  <RepoGrid onSelect={select} />
+                )}
               </div>
             </div>
-            {view === 'files' ? (
-              <FileTree selectedId={selectedId} onSelect={select} />
-            ) : (
-              <RepoGrid onSelect={select} />
-            )}
-          </div>
-        </Reveal>
+          </Reveal>
+        </Spine>
       </div>
 
       <ProjectModal project={openProjectData} onClose={closeModal} />
