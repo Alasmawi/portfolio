@@ -189,8 +189,16 @@ export default function StrandField({ palette = 'carmine', look = 'particles' })
       const phone = w < 768;
       const hero = document.getElementById('hero');
       const hr = hero ? hero.getBoundingClientRect() : { top: 0, height: h };
-      const R0 = phone ? Math.min(w * 0.3, 120) : Math.min(w * 0.19, hr.height * 0.3, 270);
-      const c0 = phone ? { x: w * 0.56, y: hr.top + hr.height * 0.8 } : { x: w * 0.66, y: hr.top + hr.height * 0.5 };
+      // Phones start it in the hero's spot (data-strand="hero"), top right
+      // beside the name, so it is in view above the tab bar on any phone.
+      const spot = phone ? document.querySelector('[data-strand="hero"]')?.getBoundingClientRect() : null;
+      const hasSpot = spot && spot.width > 2;
+      const R0 = hasSpot ? spot.width / 2 : phone ? Math.min(w * 0.3, 120) : Math.min(w * 0.19, hr.height * 0.3, 270);
+      const c0 = hasSpot
+        ? { x: spot.left + spot.width / 2, y: spot.top + spot.height / 2 }
+        : phone
+          ? { x: w * 0.56, y: hr.top + hr.height * 0.8 }
+          : { x: w * 0.66, y: hr.top + hr.height * 0.5 };
       // Docked: in the top bar's logo spot (data-strand="logo"); the corner
       // is only a fallback if the spot is missing or hidden.
       const logo = document.querySelector('[data-strand="logo"]');
@@ -199,7 +207,9 @@ export default function StrandField({ palette = 'carmine', look = 'particles' })
       const barBottom = logo?.closest('header')?.getBoundingClientRect().bottom ?? 60;
       const Rd = inBar ? lr.width / 2 : 26;
       const cd = inBar ? { x: lr.left + lr.width / 2, y: lr.top + lr.height / 2 } : { x: 16 + Rd, y: 16 + Rd };
-      const dock = smooth01(window.scrollY / Math.max(1, hr.height * 0.75));
+      // Phones dock sooner: the text runs full width there, so the trip under it
+      // is kept short.
+      const dock = smooth01(window.scrollY / Math.max(1, hr.height * (phone ? 0.42 : 0.75)));
       const e = easeInOut(dock);
       let R = R0 + (Rd - R0) * e;
       // The bar acts as the floor, upside down: the sphere falls up to just
@@ -223,7 +233,9 @@ export default function StrandField({ palette = 'carmine', look = 'particles' })
         const u = p - hop;
         const x0 = c0.x + (cd.x - c0.x) * 0.12;
         cx = x0 + (cd.x - x0) * ((e - RISE) / (1 - RISE));
-        const depth = h * HOP_DEPTH * Math.pow(0.45, hop);
+        // Phones: shallow hops, so it skims under the bar instead of dipping over
+        // the text, which runs the full width there.
+        const depth = h * HOP_DEPTH * (phone ? 0.3 : 1) * Math.pow(0.45, hop);
         // The floor line eases from under the bar into the logo spot over the last hop.
         const into = hop === HOPS - 1 ? easeInOut(u) : 0;
         const floor = ceil + (cd.y - ceil) * into;

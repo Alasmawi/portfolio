@@ -31,13 +31,21 @@ export default function Hero() {
         aria-hidden="true"
       />
 
-      <div className={`${FRAME} relative flex flex-1 flex-col justify-center pb-[34svh] pt-16 md:pb-16 md:pt-[96px]`}>
-        <div className="flex flex-col">
+      <div className={`${FRAME} relative flex flex-1 flex-col justify-center pb-12 pt-16 md:pb-16 md:pt-[96px]`}>
+        <div className="relative flex flex-col">
+          {/* Phones: the sphere's starting place, top right beside the name.
+              StrandField draws it; this only holds its place. Sized in vw like
+              the name, so it clears "Abdulla" at every phone width. */}
+          <span
+            data-strand="hero"
+            aria-hidden="true"
+            className="pointer-events-none absolute right-0 top-0 h-[27vw] max-h-[132px] w-[27vw] max-w-[132px] md:hidden"
+          />
           <motion.p
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ duration: 0.6 }}
-            className="label flex items-center gap-2.5 text-text-muted"
+            className="label flex items-center gap-2.5 pr-[31vw] text-text-muted md:pr-0"
           >
             <span className="h-1.5 w-1.5 rounded-full bg-accent-body" aria-hidden="true" />
             Software engineer in Manama, Bahrain

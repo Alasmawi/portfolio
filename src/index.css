@@ -32,6 +32,11 @@
     /* Clears the fixed top bar so a section jumped to by an anchor isn't
        tucked under it. */
     scroll-margin-top: 60px;
+    /* The 3D tilt (useSectionDepth) projects a section wider than the window.
+       Clipping sideways keeps that from widening the page, which on a phone
+       zooms it out and lets the fixed bars slide off. clip, unlike hidden,
+       makes no scroll box, so vertical overflow and sticky still work. */
+    overflow-x: clip;
   }
 
   @media (prefers-reduced-motion: reduce) {
