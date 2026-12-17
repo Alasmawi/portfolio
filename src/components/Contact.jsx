@@ -161,7 +161,7 @@ export default function Contact() {
               </li>
               <li className="flex min-h-11 items-center gap-3 text-[15.5px] text-bone/85">
                 <MapPin size={16} className="shrink-0" aria-hidden="true" />
-                Manama, Bahrain (UTC+3)
+                Bahrain (UTC+3)
               </li>
             </ul>
           </Reveal>

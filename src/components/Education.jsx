@@ -19,7 +19,7 @@ export default function Education() {
       <div className={FRAME}>
         <SectionHeader
           title="Education"
-          lead="A computer science degree focused on cloud computing, plus a two-year coding program where every project had to be defended in front of reviewers."
+          lead="A B.Sc. in Computer Science on the cloud computing track, alongside Reboot01’s project-based full-stack program."
         />
         <div className="mt-8 grid gap-4 md:mt-10 md:gap-6">
           {EDUCATION.map((entry, i) => (

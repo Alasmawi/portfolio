@@ -48,7 +48,7 @@ export default function Hero() {
             className="label flex items-center gap-2.5 pr-[31vw] text-text-muted md:pr-0"
           >
             <span className="h-1.5 w-1.5 rounded-full bg-accent-body" aria-hidden="true" />
-            Software engineer in Manama, Bahrain
+            Software engineer based in Bahrain
           </motion.p>
 
           <motion.h1
@@ -68,8 +68,9 @@ export default function Hero() {
             className="mt-7 max-w-[34rem] md:mt-9"
           >
             <p className="text-[17px] leading-[1.5] text-text-primary/85 md:text-[clamp(18px,1.35vw,21px)]">
-              My last two projects: a collar that tells the police K9 unit when a dog needs attention, and a
-              register that warns the Shura Council’s IT department before a contract runs out.
+              I build web applications and the cloud infrastructure behind them. Most recently, a monitoring
+              platform for the Ministry of Interior’s K9 unit and a contracts register for the Bahrain Shura
+              Council.
             </p>
 
             <div className="mt-8 flex flex-wrap items-center gap-2.5">

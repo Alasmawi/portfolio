@@ -67,10 +67,10 @@ const ENTRIES = [
     featured: true,
     private: true,
     summary:
-      'Lets the police K9 unit check each dog’s health and kennel in one place, instead of on paper.',
+      'A monitoring platform that gives the police K9 unit one view of each dog’s health, kennel conditions and handler, replacing paper records.',
     proof: ['ESP32 collar → IoT Core', 'Bedrock care guidance', 'Live demo to MoI'],
     description:
-      'The police K9 unit used to keep track of its dogs on paper. This system puts each dog’s health, its kennel conditions and its handler on one screen. A smart collar, sensors in the kennel and a food scale send their readings to the cloud. When something looks wrong, the system raises an alert and explains in plain words what to do, and each person only sees what their role needs. It began as my university graduation project; I built it out during my internship at the AWS Cloud Innovation Center and showed it working live to AWS and the Ministry. Built on AWS IoT Core, Lambda, DynamoDB, Bedrock and Cognito, with an ESP32 collar and a Raspberry Pi 5 gateway.',
+      'Built for the Ministry of Interior’s police K9 unit. A custom ESP32 collar, kennel sensors and a smart food scale report through a Raspberry Pi 5 gateway to AWS IoT Core. Lambda applies the detection rules and stores readings in DynamoDB, Amazon Bedrock turns flagged readings into care guidance, and Cognito limits each role to its own view. It started as my graduation project, was developed further at the AWS Cloud Innovation Center, and was demonstrated live to AWS mentors and the Ministry.',
     tags: ['AWS IoT Core', 'Lambda', 'DynamoDB', 'Amazon Bedrock', 'Cognito', 'API Gateway', 'ESP32', 'React'],
     // Drawn (ui/K9Architecture.jsx), not a picture. Sits behind its own tab
     // next to the hardware gallery rather than stacked above it.
@@ -120,13 +120,13 @@ const ENTRIES = [
     featured: true,
     private: true,
     summary:
-      'Tracks everything a government IT department pays for, like phone lines, licences and contracts, and warns before anything expires.',
+      'A bilingual register of the IT department’s phone lines, licences and contracts, with alerts before each renewal falls due.',
     proof: ['English + Arabic, RTL', 'Bills read from PDF, traced to source', 'Piloted across 4 teams'],
     // Shown in the dialog. The screens come from a demo copy, and every amount
     // is blurred so nobody reads them as the Council's real spend.
     notice: 'The screens show mock data from a demo copy, not the Council’s records. Amounts are blurred.',
     description:
-      'The Shura Council’s IT security department pays for many phone lines, contracts, licences and subscriptions, each with its own renewal date. Bayyan keeps them all in one list and emails the right people before anything runs out. It also reads the monthly phone bills from their PDF files, flags any charge it doesn’t recognise, and links every amount back to the line on the bill it came from. It works in English and Arabic, and four teams in the department tried it out. Built with NestJS, React and PostgreSQL, running on the Council’s own servers.',
+      'Built for the Shura Council’s Networks & Information Security department. Each record’s billing cycle sets its renewal date, and the responsible staff are emailed as it approaches. Monthly provider bills are read from PDF, unrecognised charges are flagged before approval, and every amount links to its source line on the bill. English and Arabic with a right-to-left layout, piloted by four teams. Built with NestJS, React and PostgreSQL, deployed on the Council’s own servers.',
     tags: ['NestJS', 'Prisma', 'React', 'PostgreSQL', 'MinIO', 'nginx'],
     architecture: 'bayyan',
     githubUrl: null,
@@ -198,14 +198,14 @@ const ENTRIES = [
     pillars: ['cloud'],
     name: 'Five ways to ship',
     tagline: 'one backend, deployed five ways',
-    context: 'Deployment, step by step',
+    context: 'Infrastructure and DevOps',
     language: 'Shell',
     featured: true,
     summary:
-      'One small app, deployed five different ways, from a few virtual machines up to the cloud, with an honest note on how far each step got.',
+      'One microservices application deployed five ways, from virtual machines to AWS, with the verified status of each stage stated.',
     proof: ['Verified on k3d', 'Terraform validated, not applied', 'GitLab brought up by Ansible'],
     description:
-      'The app is small on purpose: a movie catalogue with a separate billing system. I deployed it five times, each with a more advanced setup: on virtual machines, in containers, on a Kubernetes cluster, on AWS, and with automated pipelines. Each step says honestly how far it got. The first two work fully. The Kubernetes version works on a test cluster. The AWS version is written and checked, but hasn’t been launched, because there’s no AWS account behind it. The last step sets up GitLab, but its pipelines haven’t run from start to finish yet. Built with Docker, Kubernetes (K3s), Terraform, RabbitMQ, Ansible and GitLab.',
+      'A movie catalogue API and a separate billing service connected through RabbitMQ, deployed in turn on Vagrant VMs, Docker, a K3s Kubernetes cluster, AWS through Terraform, and GitLab CI provisioned by Ansible. The first two stages are fully verified and the Kubernetes stage is verified on k3d. The Terraform configuration validates but has not been applied, and the CI pipelines have not yet run end to end.',
     tags: ['Kubernetes', 'K3s', 'Docker', 'Terraform', 'AWS', 'RabbitMQ', 'Ansible', 'GitLab CI'],
     githubUrl: 'https://github.com/Alasmawi/orchestrator',
     liveUrl: null,
@@ -223,14 +223,14 @@ const ENTRIES = [
     pillars: ['ai', 'fullstack'],
     name: 'Guidely',
     tagline: 'document Q&A with cited sources',
-    context: 'Ask your documents',
+    context: 'Document question answering',
     language: 'Python',
     featured: true,
     summary:
-      'Ask a question about your team’s documents and get a short answer, with the exact passages it came from.',
+      'Answers questions from a team’s internal documents and cites the passages each answer is drawn from.',
     proof: ['94% retrieval hit rate', '264 automated tests', 'Runs fully local'],
     description:
-      'Instead of reading pages of policy to find one rule, you ask Guidely a question and get a short answer. Every answer shows the passages it was based on, so you can check it, and if the documents don’t contain the answer it says so rather than making one up. It can run entirely on your own computer, so private documents never leave the organisation. In testing it found the right passage for 94% of questions, and 264 automated tests check that it keeps working. Built with Python, FastAPI and FAISS, using local AI models through Ollama.',
+      'Documents are split by heading, embedded and searched with FAISS. Each answer cites its sources, and when the documents do not contain an answer the system says so instead of guessing. Citations are checked against the answer before they are shown. It runs fully on-premises through Ollama, or against the OpenAI API. It finds the correct passage for 94% of test questions and is covered by 264 automated tests. Built with Python, FastAPI and FAISS.',
     tags: ['Python', 'FastAPI', 'FAISS', 'sentence-transformers', 'Ollama', 'SQLite', 'React'],
     githubUrl: 'https://github.com/Alasmawi/guidely',
     liveUrl: null,
@@ -242,14 +242,14 @@ const ENTRIES = [
     pillars: ['ai', 'fullstack'],
     name: 'Detecto',
     tagline: 'person detection and counting',
-    context: 'People counting',
+    context: 'Computer vision',
     language: 'Python',
     featured: true,
     summary:
-      'Counts the people in a photo, a video or a live camera feed, and keeps a record of every count.',
+      'Counts people in images, video or a live camera feed, and keeps a record of every run.',
     proof: ['YOLOv8 behind FastAPI', 'Zone alerts', 'CSV + Excel export'],
     description:
-      'Upload a photo or a video, or point a webcam at a room, and Detecto counts the people in it and draws a box around each one. It can warn you when too many people are in a marked area, and it keeps every count so you can review it or export it to Excel later. In my tests it found about 92% of people, taking about a tenth of a second per image on an ordinary computer; the ones it misses are mostly small and far away. Built with Python, FastAPI, YOLOv8 and React.',
+      'A YOLOv8 model served through FastAPI returns a count, bounding boxes and a confidence score for each person. It supports zone alerts, and every run can be reviewed or exported to CSV or Excel. On the test set it detects 91.55% of people at about 108 ms per image on a CPU. Built with Python, FastAPI, YOLOv8 and React.',
     tags: ['Python', 'FastAPI', 'YOLOv8', 'OpenCV', 'React', 'SQLite'],
     githubUrl: 'https://github.com/Alasmawi/detecto',
     liveUrl: null,
