@@ -59,6 +59,10 @@ const HOP_DEPTH = 0.21; // first hop's dip, share of the window height
 const SQUASH = 0.16; // flattening on each touch of the bar
 const SPRING_K = 170; // the sphere follows its place on a spring...
 const SPRING_ZETA = 0.62; // ...a little under-damped, so it settles with a bounce
+// Leaving the load screen the sphere glides, not springs: a long trip on the
+// spring overshoots and wobbles. Timed and eased on the site's curve, it
+// lands exactly, then the spring takes over from rest.
+const EXIT_DUR = 1.1;
 // Fan-out flight.
 const FLIGHT_S = 1.6; // seconds a section's strands take to fly out (or home)
 const SWING = 0.26; // sideways arc, share of the flight's length
@@ -156,6 +160,21 @@ function makeFibres() {
   });
   return fibres;
 }
+// The site's ease, cubic-bezier(.2,.7,.1,1), solved for y at time x.
+function easeSite(x) {
+  if (x <= 0) return 0;
+  if (x >= 1) return 1;
+  const bz = (a, b, u) => 3 * a * u * (1 - u) ** 2 + 3 * b * u * u * (1 - u) + u ** 3;
+  let lo = 0;
+  let hi = 1;
+  for (let i = 0; i < 24; i++) {
+    const m = (lo + hi) / 2;
+    if (bz(0.2, 0.1, m) < x) lo = m;
+    else hi = m;
+  }
+  return bz(0.7, 1, (lo + hi) / 2);
+}
+
 function cross(a, b) {
   return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
 }
@@ -196,6 +215,7 @@ export default function StrandField({ palette = 'carmine', look = 'particles' })
     let st = 0; // the sphere's own clock: spin and surface flow
     let sphereNow = { cx: 0, cy: 0, R: 1 };
     const spring = { ready: false };
+    const exit = { booting: document.documentElement.classList.contains('booting'), t0: -1, x: 0, y: 0, r: 0 };
     let relSum = 0;
     const groupP = SECTIONS.map(() => 0); // each section's flight, 0..1, over time
     const groupOn = SECTIONS.map(() => false);
@@ -380,7 +400,22 @@ export default function StrandField({ palette = 'carmine', look = 'particles' })
       const T = place();
       // The sphere follows its place on a spring, so a quick scroll throws
       // it a little past and it bounces back.
-      if (still || !spring.ready) {
+      // The load screen just went: glide from where the sphere is now.
+      const bootingNow = document.documentElement.classList.contains('booting');
+      if (exit.booting && !bootingNow && spring.ready) Object.assign(exit, { t0: t, x: spring.x, y: spring.y, r: spring.r });
+      exit.booting = bootingNow;
+      const gliding = exit.t0 >= 0 && t - exit.t0 < EXIT_DUR && !still;
+      if (gliding) {
+        const q = easeSite((t - exit.t0) / EXIT_DUR);
+        Object.assign(spring, {
+          x: exit.x + (T.cx - exit.x) * q,
+          y: exit.y + (T.cy - exit.y) * q,
+          r: exit.r + (T.R - exit.r) * q,
+          vx: 0,
+          vy: 0,
+          vr: 0,
+        });
+      } else if (still || !spring.ready) {
         Object.assign(spring, { x: T.cx, y: T.cy, r: T.R, vx: 0, vy: 0, vr: 0, ready: true });
       } else {
         const c = 2 * Math.sqrt(SPRING_K) * SPRING_ZETA;
@@ -395,12 +430,13 @@ export default function StrandField({ palette = 'carmine', look = 'particles' })
         }
       }
       // The bar is solid: thrown past it, the sphere bounces off it.
-      if (spring.y < T.floorY) {
+      if (!gliding && spring.y < T.floorY) {
         spring.y = T.floorY;
         if (spring.vy < 0) spring.vy *= -0.35;
       }
       const S = { ...T, cx: spring.x, cy: spring.y, R: Math.max(4, spring.r) };
       sphereNow = S;
+      if (import.meta.env.DEV) window.__sphere = S; // for checking motion in dev
       // Scrolling only starts and reverses each flight; the flight itself
       // plays out over time, so strands never hang mid-air when the reader
       // stops. A section sends its strands once its top is well up the
