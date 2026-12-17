@@ -3,7 +3,6 @@ import useSectionDepth from './hooks/useSectionDepth';
 import { SECTION_IDS } from './data/navLinks';
 import Nav from './components/Nav';
 import Hero from './components/Hero';
-import FocusPillars from './components/FocusPillars';
 import ProjectBrowser from './components/ProjectBrowser';
 import Experience from './components/Experience';
 import Education from './components/Education';
@@ -33,7 +32,6 @@ export default function App() {
           bar isn't rendered at md and up, so neither is the space. */}
       <main className="relative z-[1] pb-[calc(58px+env(safe-area-inset-bottom,0px))] md:pb-0">
         <Hero />
-        <FocusPillars />
         <ProjectBrowser />
         <Experience />
         <Education />

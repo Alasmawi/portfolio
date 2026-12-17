@@ -18,11 +18,11 @@ export const DOCK_LINKS = [
   { id: 'contact', label: 'Contact', icon: Mail, cta: true },
 ];
 
-// Every section the page has, observed once in App. Hero and Focus are in it
+// Every section the page has, observed once in App. Hero is in it
 // so that scrolling back to the top clears the highlight — without them the
 // last link lit on the way down stayed lit over the hero, and the very first
 // view of the page showed "Work" as current before anyone had scrolled.
-export const SECTION_IDS = ['hero', 'focus', ...LINKS.map((l) => l.id), 'contact'];
+export const SECTION_IDS = ['hero', ...LINKS.map((l) => l.id), 'contact'];
 
 export const EMAIL = 'asmawiabdulla0@gmail.com';
 

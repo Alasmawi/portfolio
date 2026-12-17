@@ -48,7 +48,7 @@ const N = 42; // strands in the sphere
 const M = 96; // samples per strand
 const KEEP_EVERY = 3; // one strand in three always stays in the sphere
 // The sections whose cards take strands, in page order.
-const SECTIONS = ['focus', 'projects', 'experience', 'education'];
+const SECTIONS = ['projects', 'experience', 'education'];
 // Particles look: braided plies and light flowing along them.
 const PLIES = 2;
 const PER_PLY = 72; // particles per ply on a full-size strand

@@ -1,120 +1,43 @@
-# Content Model
+# Content model
 
-Each section reads plain arrays from `src/data/*.js` and passes them into the template components under `src/showcase/`. Adding a new entry to a data file renders it with no layout edits.
+Each section reads plain arrays from `src/data/*.js`. Adding an entry to a data
+file renders it with no layout edits.
 
 ## Where entries live
 
-| Section | Data file | Template component |
+| Section | Data file | How it renders |
 | --- | --- | --- |
-| What I do (`area`) | `src/data/focusPillars.js` (`FOCUS_PILLARS`) | `Bento` |
-| Projects (`project`) | `src/data/projects.js` (`PROJECTS`) | `Exhibition` + repository browser |
-| Experience (`role`) | `src/data/experience.js` (`EXPERIENCE`) | `Bento` + `Sheet` |
-| Education (`degree`) | `src/data/education.js` (`EDUCATION`) | `Bento` + `Sheet` |
+| Projects | `src/data/projects.js` (`PROJECTS`) | `Exhibition` for featured projects, the repository browser for the rest |
+| Experience | `src/data/experience.js` (`EXPERIENCE`) | one card per role, details in `Sheet` |
+| Education | `src/data/education.js` (`EDUCATION`) | one card per degree, details in `Sheet` |
 
-Supporting data for Education sheets lives in `src/data/uobCoursework.js` (`UOB_COURSEWORK`) and `src/data/rebootJourney.js` (`REBOOT_JOURNEY`).
+Education's details sheet also reads `src/data/uobCoursework.js` and `src/data/rebootJourney.js`.
 
-## Fields by kind
+## Fields
 
 ### Project (`src/data/projects.js`)
 
-- `id`: unique slug shown in the exhibition title bar and used for `projectId` links.
-- `name`: project title.
-- `context`: short organisation or program label (falls back to `tagline`).
-- `summary`: concise overview displayed in the exhibition caption (falls back to `description`).
-- `tags`: array of technology names; the exhibition displays the first four, the modal displays all.
-- `video` / `poster` / `items` / `architecture`: media sources. `thumbOf` in `src/showcase/registry.js` picks `poster`, else `items[0].src`, else `null`.
-- `featured`: boolean. `FEATURED` (`featured: true`) renders in `Exhibition`; `MORE` (everything else) renders in the repository grid and file explorer under "More projects".
+- `id`: unique slug, used for its cover file and for `projectId` links.
+- `name`, `context` (short organisation or program line), `summary` (one sentence for the exhibition), `description` (the dialog).
+- `tags`: the stack. The exhibition shows the first four; the dialog shows all.
+- `pillars`: which folders it sits in under More projects (`fullstack`, `cloud`, `ai`, `cs`).
+- `video` / `poster` / `items` / `architecture`: the dialog's demo, stills and diagram. `poster` is only the demo player's placeholder.
+- `featured`: `true` puts it in the exhibition; everything else goes under More projects.
 
 ### Role (`src/data/experience.js`)
 
-- `id`: unique identifier for the sheet state.
-- `role`: job title.
-- `org`: organisation name.
-- `context`: department or unit line.
-- `logo`: optional path under `public/` for an organisation mark; falls back to the `KINDS.role.icon`.
-- `start`, `end`: ISO dates (`YYYY-MM-DD`). `end: null` means ongoing (`Present`) and counts up to today in `monthsBetween(start, end)`.
-- `points`: bullet points; `points[0]` is the lead shown in the bento cell, and all points appear in `Sheet`.
-- `tags`: technology stack; up to three appear in the stack cell and all appear in `Sheet`.
-- `projectId`: optional `id` from `PROJECTS`; adds a "Built here" bento cell and a link inside `Sheet`.
+- `role`, `org`, `context`, `logo` (optional), `color`, `colorText`.
+- `start`, `end`: ISO dates. `end: null` means current: the card gets the carmine bar and the live dot, and the months count up to today.
+- `points`: `points[0]` is the card's lead; the sheet shows all of them.
+- `tags`: the first three join the card's mono line; the sheet shows all.
+- `projectId`: optional `id` from `PROJECTS`; that project's cover becomes the card's picture and opens it.
 
 ### Degree (`src/data/education.js`)
 
-- `id`: unique identifier for the sheet state.
-- `school`: institution name.
-- `degree`: degree or program title.
-- `track`: specialization badge text.
-- `period`: date range string.
-- `stats`: array of `{ value, label }`, each rendered as an `s` bento cell.
-- `points`: bullet points; `points[0]` appears in the degree cell, and all points appear in `Sheet`.
-- `coursework` / `journey` / `github`: optional extras. `coursework` adds a "Coursework" trigger cell and `CourseworkModule` in `Sheet`; `journey` adds a "Phases" trigger cell and `ProgramJourney` in `Sheet`; `github` (`{ url, note }`) adds a full-cell link to the GitHub profile.
-
-### Area (`src/data/focusPillars.js`)
-
-- `id`: pillar identifier matched against `AREA_ICONS` in `src/showcase/registry.js` (`fullstack`, `cloud`, `ai`, `cs`).
-- `label`: area heading.
-- `blurb`: short summary.
-- `proof`: array of clickable links (`{ label, project }` to open a project modal, or `{ label, href }` to scroll to a section).
-
-## Bento sizes and grid filler
-
-`src/showcase/registry.js` defines `COLUMNS` (`base: 2`, `sm: 4`, `lg: 6`) and `SIZES`:
-
-- `xl`: 2 cols on phones, 4 cols from `sm`, 4 cols × 2 rows (8 units) from `lg`.
-- `l`: 2 cols on phones and `sm`, 3 cols from `lg`.
-- `m`: 2 cols across all breakpoints.
-- `s`: 1 col across all breakpoints.
-
-`Bento` (`src/showcase/Bento.jsx`) sums the `units` of every cell at each breakpoint and appends 1×1 hatched `<Hatch />` cells (`rem = (COLUMNS[bp] - sum % COLUMNS[bp]) % COLUMNS[bp]`) so the final row is always squared off cleanly. `xl` and `l` cells carry `data-strand="card"` by default for the background canvas strands.
-
-## Adding a new kind
-
-To add a kind: add it to `KINDS` in `src/showcase/registry.js` and give its section cells (mapping its entries into `<Bento cells={...} />`, plus a `<Sheet>` if entries open into detail).
-
-## Examples
-
-### Adding a project (`src/data/projects.js`)
-
-```js
-{
-  id: 'pulse-watch',
-  pillars: ['cloud'],
-  name: 'Pulse Watch',
-  tagline: 'health-check collector',
-  context: 'Internal tooling',
-  featured: true,
-  summary: 'Collects service heartbeats across regional nodes and flags stalled workers.',
-  description: 'Full description shown inside the project modal.',
-  tags: ['Go', 'PostgreSQL', 'React', 'nginx'],
-  poster: '/video/posters/pulse-watch.webp',
-  video: '/video/pulse-watch.mp4',
-}
-```
-
-Setting `featured: true` places it at the end of the `Exhibition` sequence; omitting `featured` (or setting `false`) places it in the "More projects" grid and explorer.
-
-### Adding a role (`src/data/experience.js`)
-
-```js
-{
-  id: 'acme-cloud',
-  role: 'Platform Engineering Intern',
-  org: 'Acme Systems',
-  context: 'Infrastructure team',
-  logo: null,
-  color: '#A3A4AB',
-  colorText: '#A3A4AB',
-  start: '2027-01-15',
-  end: '2027-05-30',
-  points: [
-    'Automated cluster provisioning and backup verification across staging environments.',
-    'Documented runbooks for incident triage and recovery.',
-  ],
-  tags: ['Go', 'PostgreSQL', 'nginx'],
-  projectId: 'pulse-watch',
-}
-```
-
-`Experience` automatically computes the duration cell (`monthsBetween`), renders the `xl` role card, links `pulse-watch` in a "Built here" cell, and fills any trailing grid space with `<Hatch />`.
+- `school`, `degree`, `track`, `period`, `color`, `current`.
+- `stats`: `{ value, label }` pairs shown as numbers on the card.
+- `points`: `points[0]` is the card's lead; the sheet shows all of them.
+- `coursework` / `journey`: add the coursework list and the program phases to the sheet. `github` (`{ url, note }`) adds a GitHub link to the card.
 
 ## Project covers
 
