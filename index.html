@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="booting">
   <head>
     <meta charset="UTF-8" />
     <!-- The hero's data path in miniature: three hops on a trace, the gateway in
@@ -37,8 +37,30 @@
     <meta name="twitter:title" content="Abdulla Alasmawi · Software engineer, full-stack and cloud" />
     <meta name="twitter:description" content="Software engineer working across full-stack development and AWS. Recent work: a monitoring platform for the Ministry of Interior Police K9 Unit and a bilingual obligations register for the Bahrain Shura Council." />
     <meta name="twitter:image" content="https://alasmawi.dev/og-2026-10.png" />
+    <!-- The first-load screen, painted before any script: an ink ground and a
+         placeholder sphere where StrandField will draw the real one. The
+         placeholder hides as soon as the canvas has drawn (html.sphere-on);
+         src/lib/boot.js fades the screen when the page is ready. -->
+    <style>
+      html { background: #0e0f12; }
+      #boot { position: fixed; inset: 0; z-index: 55; background: #0e0f12; display: grid; place-items: center; transition: opacity .6s cubic-bezier(.2,.7,.1,1), visibility 0s linear .6s; }
+      #boot.boot-out { opacity: 0; visibility: hidden; }
+      #boot svg { width: min(60vw, 40vh, 380px); height: auto; animation: boot-spin 6s linear infinite; transition: opacity .3s; }
+      html.sphere-on #boot svg { opacity: 0; }
+      #boot p { position: absolute; bottom: max(28px, env(safe-area-inset-bottom)); left: 0; right: 0; margin: 0; text-align: center; font: 500 11px/1 ui-monospace, Menlo, monospace; letter-spacing: .14em; text-transform: uppercase; color: #8d8f98; }
+      @keyframes boot-spin { to { transform: rotate(360deg); } }
+      @media (prefers-reduced-motion: reduce) { #boot svg { animation: none; } }
+    </style>
   </head>
   <body>
+    <div id="boot" aria-hidden="true">
+      <svg viewBox="-100 -100 200 200" fill="none" stroke="#efe9dd" stroke-opacity=".35" stroke-width=".6">
+        <circle r="92" stroke-opacity=".5" />
+        <ellipse rx="92" ry="30" /><ellipse rx="92" ry="62" /><ellipse rx="30" ry="92" /><ellipse rx="62" ry="92" />
+        <ellipse rx="92" ry="44" transform="rotate(35)" stroke="#ea5f70" stroke-opacity=".55" /><ellipse rx="92" ry="44" transform="rotate(-35)" stroke="#ea5f70" stroke-opacity=".55" />
+      </svg>
+      <p>alasmawi.dev</p>
+    </div>
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>

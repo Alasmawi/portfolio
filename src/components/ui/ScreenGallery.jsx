@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ChevronLeft, ChevronRight, Maximize2 } from 'lucide-react';
+import LoadImg from './LoadImg';
 
 // App screenshots, one at a time at full width with a caption, and a strip of
 // thumbnails to jump between them. The ring gallery is built for hardware —
@@ -11,6 +12,7 @@ import { ChevronLeft, ChevronRight, Maximize2 } from 'lucide-react';
 // letterboxed or cropped.
 export default function ScreenGallery({ items = [] }) {
   const [index, setIndex] = useState(0);
+  const [loadedSrc, setLoadedSrc] = useState(null);
   const stripRef = useRef(null);
   const count = items.length;
   const item = items[index];
@@ -58,9 +60,14 @@ export default function ScreenGallery({ items = [] }) {
           aria-roledescription="carousel"
           aria-label={`Screenshots, ${index + 1} of ${count}. Use the arrow keys to move between them.`}
         >
+          {loadedSrc !== item.src && <span className="skeleton absolute inset-0" aria-hidden="true" />}
           <AnimatePresence mode="wait" initial={false}>
             <motion.img
               key={item.src}
+              onLoad={() => setLoadedSrc(item.src)}
+              ref={(el) => {
+                if (el?.complete && el.naturalWidth > 0 && loadedSrc !== item.src) setLoadedSrc(item.src);
+              }}
               src={item.src}
               alt={item.alt}
               decoding="async"
@@ -136,7 +143,7 @@ export default function ScreenGallery({ items = [] }) {
                   : 'opacity-60 shadow-[inset_0_0_0_1px_rgba(239,233,221,0.14)] hover:opacity-90'
               }`}
             >
-              <img src={it.thumb ?? it.src} alt="" loading="lazy" className="h-full w-full object-cover object-top" />
+              <LoadImg src={it.thumb ?? it.src} alt="" loading="lazy" className="h-full w-full object-cover object-top" />
             </button>
           );
         })}

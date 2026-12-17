@@ -2,6 +2,7 @@ import { motion, useReducedMotion } from 'framer-motion';
 import { ArrowUpRight, Film } from 'lucide-react';
 import TechTag from '../components/ui/TechTag';
 import { thumbOf } from './registry';
+import LoadImg from '../components/ui/LoadImg';
 
 const EASE = [0.2, 0.7, 0.1, 1];
 
@@ -52,7 +53,7 @@ export default function Exhibition({ projects, onOpen }) {
                 {/* The cover, not the demo: a still made for this frame
                     (scripts/make-covers.mjs). The recording is in the dialog. */}
                 {thumb ? (
-                  <img
+                  <LoadImg
                     src={thumb}
                     alt=""
                     loading="lazy"

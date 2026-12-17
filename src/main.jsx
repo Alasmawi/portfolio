@@ -16,9 +16,20 @@ import '@fontsource/jetbrains-mono/latin-500.css'
 
 import './index.css'
 import App from './App.jsx'
+import { finishBootWhenReady } from './lib/boot'
+
+// Read before StrandField marks the session, which it does on mount.
+let firstVisit = true
+try {
+  firstVisit = !sessionStorage.getItem('strands-wound')
+} catch {
+  /* storage blocked: treat as a first visit */
+}
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
     <App />
   </StrictMode>,
 )
+
+finishBootWhenReady({ firstVisit })

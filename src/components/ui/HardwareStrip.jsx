@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import ScrollCounter from './ScrollCounter';
+import LoadImg from './LoadImg';
 
 // The gallery for containers too narrow to turn a 3D ring in — phones, and the
 // 768-1023px band where the projects sidebar squeezes the panel to 342px.
@@ -55,7 +56,7 @@ export default function HardwareStrip({ items = [] }) {
             data-active={i === active}
           >
             <figure className="ring-card m-0" data-slide-type={item.type ?? 'image'}>
-              <img
+              <LoadImg
                 src={item.src}
                 alt={item.alt ?? ''}
                 loading="lazy"

@@ -47,7 +47,7 @@ export default function K9Architecture() {
           a box; on the panel's own ground with one hairline it reads as part of
           it. */}
       <div ref={ref} className="glass-pane overflow-hidden rounded-2xl">
-        <Suspense fallback={<div style={{ height: CANVAS[variant].h }} aria-hidden="true" />}>
+        <Suspense fallback={<div className="skeleton relative" style={{ height: CANVAS[variant].h }} aria-hidden="true" />}>
           <K9Flow variant={variant} />
         </Suspense>
         {/* The two path colours and the dashboard's two feeds, as a legend

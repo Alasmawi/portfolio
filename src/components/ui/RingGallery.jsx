@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef } from 'react';
 import './RingGallery.css';
+import LoadImg from './LoadImg';
 
 // A true 360° ring: cards sit on the surface of a cylinder, each rotated to
 // face outward, so the ones at the sides are genuinely edge-on rather than
@@ -285,7 +286,7 @@ export default function RingGallery({ items = [] }) {
                   so images are contained, never cropped. The card background is
                   keyed to the item type: the photos are shot on white, the
                   diagram on the site's own dark surface. */}
-              <img
+              <LoadImg
                 src={item.src}
                 alt={item.alt ?? ''}
                 loading="lazy"

@@ -4,6 +4,7 @@ import { GithubMark, LinkedinMark } from './ui/BrandIcons';
 import { CV_HASH, openCvRequest } from '../lib/cvRequest';
 import { scrollToSection } from '../lib/scrollToSection';
 import { FRAME, SECTION_PAD } from './ui/SectionHeader';
+import { useBooted } from '../lib/boot';
 
 // The cover: the name, one sentence and the actions on a quiet ink ground,
 // with the fibres (StrandField) meeting in the open space to the right. On a
@@ -17,6 +18,7 @@ import { FRAME, SECTION_PAD } from './ui/SectionHeader';
 const ease = [0.16, 1, 0.3, 1];
 
 export default function Hero() {
+  const booted = useBooted();
   const toContact = (e) => {
     e.preventDefault();
     scrollToSection('contact');
@@ -43,7 +45,7 @@ export default function Hero() {
           />
           <motion.p
             initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
+            animate={booted ? { opacity: 1 } : undefined}
             transition={{ duration: 0.6 }}
             className="label flex items-center gap-2.5 pr-[31vw] text-text-muted md:pr-0"
           >
@@ -53,7 +55,7 @@ export default function Hero() {
 
           <motion.h1
             initial={{ opacity: 0, y: 14 }}
-            animate={{ opacity: 1, y: 0 }}
+            animate={booted ? { opacity: 1, y: 0 } : undefined}
             transition={{ duration: 0.7, ease }}
             className="display mt-5 text-[clamp(64px,18vw,120px)] leading-[0.84] md:text-[clamp(88px,9.6vw,176px)]"
           >
@@ -63,7 +65,7 @@ export default function Hero() {
 
           <motion.div
             initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
+            animate={booted ? { opacity: 1, y: 0 } : undefined}
             transition={{ duration: 0.7, delay: 0.2, ease }}
             className="mt-7 max-w-[34rem] md:mt-9"
           >

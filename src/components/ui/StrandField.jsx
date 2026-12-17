@@ -203,6 +203,13 @@ export default function StrandField({ palette = 'carmine', look = 'particles' })
     // Where the sphere is and how big, from how far the page has scrolled.
     const place = () => {
       const phone = w < 768;
+      // While the load screen is up (src/lib/boot.js) the sphere is its
+      // animation: centred in the window. When the screen goes, the spring
+      // carries it from here to its place beside the name.
+      if (document.documentElement.classList.contains('booting')) {
+        const Rb = phone ? Math.min(w * 0.3, 130) : Math.min(h * 0.2, 190);
+        return { cx: w / 2, cy: h / 2, R: Rb, dock: 0, home: 0, floorY: -Infinity, squash: 0 };
+      }
       const hero = document.getElementById('hero');
       const hr = hero ? hero.getBoundingClientRect() : { top: 0, height: h };
       // Phones start it in the hero's spot (data-strand="hero"), top right
@@ -631,7 +638,13 @@ export default function StrandField({ palette = 'carmine', look = 'particles' })
     const LIGHT = sprite(C.core, C.glow, false);
     const INKDOT = sprite(ON_BONE.fibre, ON_BONE.glow, true);
 
+    let drawn = false;
     function draw(S) {
+      // The load screen's placeholder sphere hides once this one is up.
+      if (!drawn) {
+        drawn = true;
+        document.documentElement.classList.add('sphere-on');
+      }
       const aboutEl = document.getElementById('about');
       const ar = aboutEl ? aboutEl.getBoundingClientRect() : null;
       const onBone = (y) => ar && y > ar.top && y < ar.bottom;
@@ -890,6 +903,11 @@ export default function StrandField({ palette = 'carmine', look = 'particles' })
       if (reduced.matches) frame(0, true);
     };
     const onVisibility = () => (document.hidden ? stop() : start());
+    // With reduced motion nothing animates, so the end of the load screen
+    // needs a fresh still frame to put the sphere in the hero.
+    const onReady = () => {
+      if (reduced.matches) frame(0, true);
+    };
     const onMotion = () => {
       stop();
       start();
@@ -902,6 +920,7 @@ export default function StrandField({ palette = 'carmine', look = 'particles' })
     window.addEventListener('scroll', onScroll, { passive: true });
     document.documentElement.addEventListener('pointerleave', offPointer);
     document.addEventListener('visibilitychange', onVisibility);
+    window.addEventListener('site:ready', onReady);
     reduced.addEventListener('change', onMotion);
     resize();
 
@@ -914,6 +933,7 @@ export default function StrandField({ palette = 'carmine', look = 'particles' })
       window.removeEventListener('scroll', onScroll);
       document.documentElement.removeEventListener('pointerleave', offPointer);
       document.removeEventListener('visibilitychange', onVisibility);
+      window.removeEventListener('site:ready', onReady);
       reduced.removeEventListener('change', onMotion);
     };
   }, [palette, look]);

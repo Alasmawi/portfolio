@@ -8,6 +8,7 @@ import { monthsBetween, thumbOf } from '../showcase/registry';
 import { EXPERIENCE } from '../data/experience';
 import { PROJECTS } from '../data/projects';
 import { openProject } from '../lib/openProject';
+import LoadImg from './ui/LoadImg';
 
 const YEAR = 2026;
 
@@ -92,13 +93,15 @@ export default function Experience() {
                         className="group block w-full text-left"
                       >
                         {thumb && (
-                          <img
-                            src={thumb}
-                            alt=""
-                            loading="lazy"
-                            decoding="async"
-                            className="aspect-[16/10] w-full border border-bone/15 object-cover object-top"
-                          />
+                          <span className="relative block aspect-[16/10] w-full overflow-hidden border border-bone/15">
+                            <LoadImg
+                              src={thumb}
+                              alt=""
+                              loading="lazy"
+                              decoding="async"
+                              className="h-full w-full object-cover object-top"
+                            />
+                          </span>
                         )}
                         <span className="mt-2 flex items-center justify-between font-mono text-[12px] text-text-muted group-hover:text-text-primary">
                           <span>{project.name}</span>
