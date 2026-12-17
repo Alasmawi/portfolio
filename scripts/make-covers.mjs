@@ -20,6 +20,9 @@
 //         `viewBox` crops it, e.g. to drop a README section header.
 //   grid  several photos in a row on ink, each cropped to the same height,
 //         for hardware that no single photo shows.
+//   title a designed cover for a project with no capture worth showing:
+//         `name`, `line`, `label`, `language` and `tags`, set in the site's own
+//         type on a ruled ink ground. Better than a weak screenshot.
 //
 // Chromium does the compositing because it already draws SVG and WebP the way
 // the site does; cwebp encodes, since Playwright's own ffmpeg has no WebP
@@ -99,7 +102,44 @@ function html(entry) {
 </script>`);
   }
 
+  if (entry.layout === 'title') return page(titleCover(entry));
+
   throw new Error(`${entry.id}: unknown layout "${entry.layout}"`);
+}
+
+// The site's language colours (src/data/projects.js), for the one mark of
+// colour a title cover carries.
+const LANGUAGE = { Go: '#2FC2E8', Rust: '#DE7B4A', JavaScript: '#E8C547', TypeScript: '#5B9BE6', Python: '#7BA05B', Shell: '#89A85B' };
+const font = (f) => pathToFileURL(path.resolve('node_modules', f)).href;
+const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+
+// Name set huge in condensed Archivo, a label and a line above and below it,
+// and a ruler along the foot with the stack in mono: the instrument-panel look
+// of the rest of the site, with nothing on it the project doesn't have.
+function titleCover(e) {
+  const dot = LANGUAGE[e.language] ?? '#8D8F98';
+  const ticks = Array.from({ length: 61 }, (_, i) =>
+    `<span style="position:absolute;left:${(i / 60) * 100}%;bottom:0;width:1px;height:${i % 10 === 0 ? 22 : i % 5 === 0 ? 14 : 8}px;background:rgba(239,233,221,${i % 10 === 0 ? 0.5 : 0.22})"></span>`
+  ).join('');
+  const size = e.name.length > 13 ? 190 : e.name.length > 9 ? 230 : 280;
+  return `<style>
+  @font-face { font-family: A; src: url(${font('@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2')}); font-weight: 100 900; font-stretch: 62% 125%; }
+  @font-face { font-family: M; src: url(${font('@fontsource/jetbrains-mono/files/jetbrains-mono-latin-400-normal.woff2')}); }
+
+</style>
+<svg style="position:absolute;inset:0" width="100%" height="100%"><defs><pattern id="g" width="80" height="80" patternUnits="userSpaceOnUse"><path d="M80 0H0V80" fill="none" stroke="rgba(239,233,221,.045)"/></pattern></defs><rect width="100%" height="100%" fill="url(#g)"/></svg>
+<div style="position:absolute;left:96px;right:96px;top:88px;display:flex;justify-content:space-between;align-items:center">
+  <span style="font:500 22px A;font-stretch:118%;letter-spacing:.14em;text-transform:uppercase;color:#EA5F70">${esc(e.label)}</span>
+  <span style="font:400 24px M;color:#A3A4AB;display:flex;align-items:center;gap:14px"><span style="width:14px;height:14px;background:${dot}"></span>${esc(e.language)}</span>
+</div>
+<div style="position:absolute;left:96px;right:96px;top:118px;bottom:250px;display:flex;flex-direction:column;justify-content:flex-end">
+  <div style="font:900 ${size}px/0.86 A;font-stretch:62%;letter-spacing:-.01em;text-transform:uppercase;color:#EFE9DD">${esc(e.name)}</div>
+  <div style="margin-top:34px;font:400 40px/1.3 A;color:#A3A4AB">${esc(e.line)}</div>
+</div>
+<div style="position:absolute;left:96px;right:96px;bottom:150px;height:22px;border-bottom:1px solid rgba(239,233,221,.3)">${ticks}</div>
+<div style="position:absolute;left:96px;right:96px;bottom:92px;font:400 24px M;color:#8D8F98">${e.tags.map(esc).join(' · ')}</div>
+<div style="position:absolute;left:0;top:0;bottom:0;width:8px;background:#B0122B"></div>
+<script>document.fonts.ready.then(() => { document.body.dataset.ready = '1'; });</script>`;
 }
 
 await mkdir(OUT, { recursive: true });

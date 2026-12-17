@@ -122,12 +122,14 @@ Every project's picture in the exhibition and the repo grid is its cover:
 `src/assets/covers/<id>.webp`, 1600×1000. Projects pick it up by id, so nothing
 in `projects.js` names it. Covers are rendered, not hand-made:
 
-1. Put a real capture of the working app in `covers/src/`: a screenshot at 2x,
+1. For a capture, put a real capture of the working app in `covers/src/`: a screenshot at 2x,
    a render, or hardware photos. Never a video's first frame.
 2. Add an entry to `covers/covers.json`: `shot` (one capture, with an optional
    `crop` in the capture's pixels), `svg` (a drawing centred on ink, with an
-   optional `viewBox`) or `grid` (several photos in a row).
+   optional `viewBox`), `grid` (several photos in a row) or `title`.
+   Only use a capture that's worth showing. Otherwise use `title`: a designed
+   cover with the name, one line, a label, the language and the stack.
 3. Run `node scripts/make-covers.mjs <id>`. If Playwright's own browser isn't
    installed, set `CHROME` to a Chrome binary.
 
-A project without a cover falls back to its video poster, then its first still.
+A project without a cover falls back to its first still, never to a video frame.

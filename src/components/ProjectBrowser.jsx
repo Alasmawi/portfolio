@@ -147,10 +147,9 @@ function useProjectView() {
   return [view, choose];
 }
 
-// Every project has a still: the recorded ones carry the poster frame from
-// their video, K9 leads with the first photo of the hardware, and Bayyan with
-// its dashboard.
-const thumbOf = (p) => p.cover ?? p.poster ?? p.items?.[0]?.src ?? null;
+// Every project has a cover (src/assets/covers, from scripts/make-covers.mjs):
+// a real capture where one is worth showing, a designed title cover where not.
+const thumbOf = (p) => p.cover ?? p.items?.[0]?.src ?? null;
 
 function useContainerAtLeast(min) {
   const ref = useRef(null);

@@ -72,5 +72,110 @@
       "y": 20,
       "w": 900
     }
+  },
+  {
+    "id": "localhost",
+    "layout": "title",
+    "name": "localhost",
+    "line": "An HTTP/1.1 server written from raw sockets and epoll.",
+    "label": "Systems",
+    "language": "Rust",
+    "tags": [
+      "Rust",
+      "HTTP/1.1",
+      "epoll"
+    ]
+  },
+  {
+    "id": "0-shell",
+    "layout": "title",
+    "name": "0-shell",
+    "line": "A Unix shell with its own built-in commands.",
+    "label": "Systems",
+    "language": "Rust",
+    "tags": [
+      "Rust",
+      "Parser",
+      "Built-ins"
+    ]
+  },
+  {
+    "id": "net-cat",
+    "layout": "title",
+    "name": "Net-Cat",
+    "line": "A TCP chat server in the style of netcat.",
+    "label": "Networking",
+    "language": "Go",
+    "tags": [
+      "Go",
+      "TCP",
+      "Goroutines"
+    ]
+  },
+  {
+    "id": "smart-road",
+    "layout": "title",
+    "name": "smart-road",
+    "line": "Traffic through an intersection with no signals.",
+    "label": "Simulation",
+    "language": "Rust",
+    "tags": [
+      "Rust",
+      "SDL2",
+      "Scheduling"
+    ]
+  },
+  {
+    "id": "multiplayer-fps",
+    "layout": "title",
+    "name": "multiplayer-fps",
+    "line": "A networked first-person shooter on raw UDP.",
+    "label": "Game",
+    "language": "Rust",
+    "tags": [
+      "Rust",
+      "UDP",
+      "Raycasting"
+    ]
+  },
+  {
+    "id": "real-time-forum",
+    "layout": "title",
+    "name": "real-time-forum",
+    "line": "A forum with live private chat.",
+    "label": "Web",
+    "language": "Go",
+    "tags": [
+      "Go",
+      "WebSockets",
+      "SQLite"
+    ]
+  },
+  {
+    "id": "groupie-tracker",
+    "layout": "title",
+    "name": "groupie-tracker",
+    "line": "Bands, members and tour dates from a REST API.",
+    "label": "Web",
+    "language": "Go",
+    "tags": [
+      "Go",
+      "REST APIs",
+      "Templates"
+    ]
+  },
+  {
+    "id": "brain-book",
+    "layout": "title",
+    "name": "Brain-Book",
+    "line": "A social network: posts, groups and live messages.",
+    "label": "Full stack",
+    "language": "Go",
+    "tags": [
+      "Go",
+      "React",
+      "WebSockets",
+      "SQLite"
+    ]
   }
 ]
