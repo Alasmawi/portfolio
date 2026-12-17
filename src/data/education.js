@@ -49,7 +49,7 @@ export const EDUCATION = [
     // Most of the program's projects are public; the card links out to them.
     github: {
       url: 'https://github.com/Alasmawi',
-      note: 'Most projects from the program are public on GitHub, including those listed under More projects.',
+      note: 'Most projects from the program are public on GitHub.',
     },
   },
 ];

@@ -35,9 +35,10 @@ export default function About() {
         <Reveal delay={0.08}>
           <div className="max-w-[62ch] space-y-4 text-[16px] leading-relaxed lg:text-[17px]">
             <p>
-              I’m a software engineer based in Manama, Bahrain. I studied Computer Science at the University
-              of Bahrain on the cloud computing track, and spent the last two years of the degree in Reboot
-              Coding Institute’s full-stack program, where every project is peer-reviewed and defended in a
+              I’m Abdulla, a software engineer in Manama, Bahrain. I want the whole of a system to be my
+              problem: the data model, the API, the screen someone uses, and the server it ends up on. I
+              studied Computer Science at the University of Bahrain on the cloud track, and spent the last two
+              years of it in Reboot Coding Institute’s program, where nothing passes until you defend it in a
               live audit.
             </p>
             <p>
@@ -47,8 +48,8 @@ export default function About() {
               on-premises servers with no data loss.
             </p>
             <p>
-              I work across the stack, from the data model and API to the interface and deployment, and I’m
-              looking for a role on a product team.
+              I’d rather show what I’ve verified than what I’d like to be true, so every project here says
+              what’s proven and what isn’t yet. I’m looking for a role on a product team.
             </p>
           </div>
 

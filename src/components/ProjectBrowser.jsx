@@ -2,16 +2,9 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
-  ChevronDown,
-  ChevronRight,
   ExternalLink,
-  FileCode2,
   Film,
-  Folder,
-  FolderOpen,
-  FolderTree,
   Info,
-  LayoutGrid,
   Lock,
   PlayCircle,
   X,
@@ -27,10 +20,13 @@ import BayyanArchitecture from './ui/BayyanArchitecture';
 import { GithubMark } from './ui/BrandIcons';
 import TechTag from './ui/TechTag';
 import Fold from './ui/Fold';
-import { FEATURED, LANGUAGE_COLORS, MORE, PROJECTS } from '../data/projects';
+import { FEATURED, LANGUAGE_COLORS, PROJECTS } from '../data/projects';
 import { OPEN_PROJECT_EVENT } from '../lib/openProject';
 
 const ARCHITECTURE = { k9: K9Architecture, bayyan: BayyanArchitecture };
+
+const GITHUB_NOTE =
+  'The smaller builds live there: a web server on epoll, a Unix shell, a ray tracer, a networked shooter and a front-end framework, each written without the library that would normally do the work.';
 
 // One reserved box for every kind of preview media, so switching project can't
 // move what is underneath it. A fixed height, not max-h: the previews are
@@ -102,54 +98,6 @@ const WIDE_PANEL_PX = 560;
 // under it.
 const TAB_BAR_PX = 54;
 
-// Grid or explorer, remembered per visitor.
-const VIEW_KEY = 'projects-view';
-const VIEWS = [
-  { id: 'grid', label: 'Grid', Icon: LayoutGrid },
-  { id: 'files', label: 'Explorer', Icon: FolderTree },
-];
-
-// The four pillars, as directories. A project can belong to more than one, so
-// it is filed under the first.
-const FOLDERS = [
-  { id: 'fullstack', name: 'full-stack' },
-  { id: 'cloud', name: 'cloud' },
-  { id: 'ai', name: 'ai' },
-  { id: 'cs', name: 'computer-science' },
-];
-
-const EXT = { Go: 'go', Rust: 'rs', Python: 'py', JavaScript: 'js', TypeScript: 'ts', Shell: 'sh' };
-const fileName = (p) => (EXT[p.language] ? `${p.id}.${EXT[p.language]}` : p.id);
-
-const TREE = FOLDERS.map((f) => ({
-  ...f,
-  children: MORE.filter((p) => p.pillars?.[0] === f.id),
-})).filter((f) => f.children.length);
-
-function useProjectView() {
-  const [view, setView] = useState(() => {
-    if (typeof window === 'undefined') return 'grid';
-    try {
-      const saved = localStorage.getItem(VIEW_KEY);
-      return saved === 'files' || saved === 'terminal' ? 'files' : 'grid';
-    } catch {
-      return 'grid';
-    }
-  });
-  const choose = useCallback((next) => {
-    setView(next);
-    try {
-      localStorage.setItem(VIEW_KEY, next);
-    } catch {
-      // Private mode. The choice still holds for this page view.
-    }
-  }, []);
-  return [view, choose];
-}
-
-// Every project has a cover (src/assets/covers, from scripts/make-covers.mjs):
-// a real capture where one is worth showing, a designed title cover where not.
-const thumbOf = (p) => p.cover ?? p.items?.[0]?.src ?? null;
 
 function useContainerAtLeast(min) {
   const ref = useRef(null);
@@ -478,162 +426,15 @@ function ProjectModal({ project, onClose }) {
   );
 }
 
-// The explorer, the way an editor draws one: the pillars as directories, the
-// projects as files, a twisty and an indent guide per level. Open on arrival —
-// a tree that starts collapsed hides the point of showing a tree.
-function FileTree({ selectedId, onSelect }) {
-  const [closed, setClosed] = useState(() => new Set());
-  const toggle = (id) =>
-    setClosed((prev) => {
-      const next = new Set(prev);
-      if (next.has(id)) next.delete(id);
-      else next.add(id);
-      return next;
-    });
-
-  return (
-    <div className="px-2 pb-3 pt-1 font-mono text-[12.5px]">
-      <p className="flex items-center gap-1.5 px-2 py-1 text-[10.5px] uppercase tracking-[0.14em] text-text-dim">
-        <FolderTree size={12} />
-        ~/projects
-      </p>
-
-      <ul role="tree" aria-label="Projects by area">
-        {TREE.map((folder) => {
-          const open = !closed.has(folder.id);
-          return (
-            <li key={folder.id} role="none">
-              <button
-                type="button"
-                role="treeitem"
-                aria-expanded={open}
-                onClick={() => toggle(folder.id)}
-                className="flex w-full items-center gap-1.5 px-2 py-[5px] text-left text-text-muted transition-colors hover:bg-white/[0.05] hover:text-text-primary"
-              >
-                <ChevronRight size={13} className={`shrink-0 transition-transform duration-150 ${open ? 'rotate-90' : ''}`} />
-                {open ? (
-                  <FolderOpen size={13} className="shrink-0 text-accent/80" />
-                ) : (
-                  <Folder size={13} className="shrink-0 text-accent/80" />
-                )}
-                <span className="truncate">{folder.name}</span>
-                <span className="ml-auto shrink-0 tabular-nums text-[11px] text-text-dim">{folder.children.length}</span>
-              </button>
-
-              {open && (
-                <ul role="group" className="ml-[13px] border-l border-white/[0.1] pl-1.5">
-                  {folder.children.map((p) => {
-                    const on = p.id === selectedId;
-                    return (
-                      <li key={p.id} role="none">
-                        <button
-                          type="button"
-                          role="treeitem"
-                          aria-selected={on}
-                          onClick={() => onSelect(p.id)}
-                          className={`flex w-full items-center gap-1.5 rounded-r px-2 py-[5px] text-left transition-colors ${
-                            on
-                              ? 'bg-accent/[0.16] text-accent-bright'
-                              : 'text-text-muted hover:bg-white/[0.05] hover:text-text-primary'
-                          }`}
-                        >
-                          <FileCode2
-                            size={13}
-                            className="shrink-0"
-                            style={{ color: LANGUAGE_COLORS[p.language] ?? undefined }}
-                          />
-                          <span className="truncate">{fileName(p)}</span>
-                          <span className="ml-2 hidden min-w-0 flex-1 truncate text-[11.5px] text-text-dim sm:block">
-                            {p.tagline}
-                          </span>
-                        </button>
-                      </li>
-                    );
-                  })}
-                </ul>
-              )}
-            </li>
-          );
-        })}
-      </ul>
-    </div>
-  );
-}
-
-// Four on a phone until the reader asks for the rest; every one from `sm`.
-const PHONE_PREVIEW = 4;
-
-function RepoGrid({ onSelect }) {
-  const [all, setAll] = useState(false);
-  return (
-    <>
-    <ul className="grid grid-cols-2 gap-2.5 p-3 sm:grid-cols-3 lg:grid-cols-5">
-      {MORE.map((p, i) => {
-        const thumb = thumbOf(p);
-        return (
-          <li key={p.id} className={!all && i >= PHONE_PREVIEW ? 'hidden sm:block' : ''}>
-            <button
-              type="button"
-              onClick={() => onSelect(p.id)}
-              className="group flex w-full flex-col overflow-hidden bg-white/[0.045] text-left shadow-[inset_0_0_0_1px_rgb(239_233_221_/_0.12)] transition-colors hover:bg-white/[0.08] hover:shadow-[inset_0_0_0_1px_rgb(240_80_106_/_0.55)]"
-            >
-              <span className="relative block aspect-[16/9] w-full overflow-hidden bg-black/25">
-                <span className="absolute inset-0 flex items-center justify-center text-text-dim/45">
-                  <Film size={18} />
-                </span>
-                {thumb && (
-                  <img
-                    src={thumb}
-                    alt=""
-                    loading="lazy"
-                    decoding="async"
-                    className="relative h-full w-full object-cover object-top opacity-90 transition-opacity group-hover:opacity-100"
-                  />
-                )}
-              </span>
-              <span className="flex min-w-0 flex-col gap-0.5 px-3 pb-3 pt-2.5">
-                <span className="flex min-w-0 items-center gap-2">
-                  <LanguageDot language={p.language} />
-                  <span className="min-w-0 flex-1 truncate font-mono text-[12.5px] text-text-primary">{p.name}</span>
-                </span>
-                <span className="hidden truncate text-[12px] text-text-muted sm:block">{p.tagline}</span>
-              </span>
-            </button>
-          </li>
-        );
-      })}
-    </ul>
-    {MORE.length > PHONE_PREVIEW && (
-      <button
-        type="button"
-        onClick={() => setAll((v) => !v)}
-        aria-expanded={all}
-        className="flex min-h-11 w-full items-center justify-center gap-1.5 border-t border-white/[0.08] text-[13px] text-accent-body sm:hidden"
-      >
-        {all ? 'Show fewer' : `Show all ${MORE.length}`}
-        <ChevronDown size={14} aria-hidden="true" className={`transition-transform ${all ? 'rotate-180' : ''}`} />
-      </button>
-    )}
-    </>
-  );
-}
-
 export default function ProjectBrowser() {
-  const [view, setView] = useProjectView();
-  // The last project opened, which the explorer keeps lit after the dialog
-  // closes; `openId` is null whenever the dialog is shut.
-  const [selectedId, setSelectedId] = useState(null);
+  // `openId` is null whenever the dialog is shut.
   const [openId, setOpenId] = useState(null);
   const openProjectData = openId ? PROJECTS.find((p) => p.id === openId) : null;
 
-  const select = useCallback((id) => {
-    setSelectedId(id);
-    setOpenId(id);
-  }, []);
+  const select = useCallback((id) => setOpenId(id), []);
   const closeModal = useCallback(() => setOpenId(null), []);
 
-  // Other sections open projects by name — the hero's trace, the focus cards,
-  // the experience entries.
+  // Other sections open projects by name: the experience cards, for one.
   useEffect(() => {
     const onOpen = (e) => {
       const id = e.detail?.id;
@@ -648,57 +449,33 @@ export default function ProjectBrowser() {
       <div className={FRAME}>
         <SectionHeader
           title="Projects"
-          lead="Two systems built for government organizations in Bahrain, followed by personal and program projects. Each one opens with a demo, screenshots or its architecture."
+          lead="The work I’d show first: two systems in use at government organizations in Bahrain, then the projects where I learned the most. Each one opens with its demo, its screens or how it’s wired."
         />
 
         <div className="mt-10 md:mt-16">
           <Exhibition projects={FEATURED} onOpen={select} />
         </div>
 
+        {/* The smaller projects live on GitHub, not here: the page is for the
+            work worth a reader's time, and the rest is one click away. */}
         <Reveal delay={0.05} className="mt-20 block md:mt-28">
-          <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
-            <div>
-              <h3 className="display-sm text-[34px] sm:text-[44px]">More projects</h3>
-              <p className="mt-2 max-w-[60ch] text-[15px] text-text-primary/65">
-                A web server, a shell, a ray tracer, games and a front-end framework, each written without the
-                library that usually does the work.
-              </p>
-            </div>
-          </div>
-          <div data-strand="card" className="glass-pane overflow-hidden rounded-none">
-            <div className="flex items-center justify-between gap-3 border-b border-white/[0.08] px-3.5 py-2.5">
-              <p className="text-[13px] text-text-muted">{MORE.length} repositories</p>
-              <div
-                role="group"
-                aria-label="Repository layout"
-                className="flex items-center gap-0.5 rounded-none bg-white/[0.06] p-0.5 shadow-[inset_0_0_0_1px_rgb(239_233_221_/_0.12)]"
-              >
-                {VIEWS.map(({ id, label, Icon }) => {
-                  const on = view === id;
-                  return (
-                    <button
-                      key={id}
-                      type="button"
-                      onClick={() => setView(id)}
-                      aria-pressed={on}
-                      title={label}
-                      className={`flex h-8 w-9 items-center justify-center rounded-none transition-colors ${
-                        on ? 'bg-white/[0.14] text-text-primary' : 'text-text-muted hover:text-text-primary'
-                      }`}
-                    >
-                      <Icon size={14} />
-                      <span className="sr-only">{label}</span>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-            {view === 'files' ? (
-              <FileTree selectedId={selectedId} onSelect={select} />
-            ) : (
-              <RepoGrid onSelect={select} />
-            )}
-          </div>
+          <a
+            href="https://github.com/Alasmawi"
+            target="_blank"
+            rel="noreferrer"
+            className="group flex flex-wrap items-end justify-between gap-x-8 gap-y-3 border-t border-bone/15 pt-6"
+          >
+            <span>
+              <span className="label block text-text-muted">Everything else</span>
+              <span className="display-sm mt-3 flex items-center gap-3 text-[30px] transition-colors group-hover:text-accent-bright sm:text-[44px]">
+                <GithubMark size={28} />
+                github.com/Alasmawi
+              </span>
+            </span>
+            <span className="max-w-[44ch] text-[15px] leading-relaxed text-text-primary/70">
+              {GITHUB_NOTE}
+            </span>
+          </a>
         </Reveal>
       </div>
 

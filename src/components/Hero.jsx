@@ -68,8 +68,8 @@ export default function Hero() {
             className="mt-7 max-w-[34rem] md:mt-9"
           >
             <p className="text-[17px] leading-[1.5] text-text-primary/85 md:text-[clamp(18px,1.35vw,21px)]">
-              I build full-stack products and the AWS infrastructure under them, most recently for the Ministry of
-              Interior Police K9 Unit and the Bahrain Shura Council.
+              I build software people rely on at work, and the infrastructure it runs on. Lately that’s a health
+              monitor for police dogs and a register that tells a security department what it’s about to owe.
             </p>
 
             <div className="mt-8 flex flex-wrap items-center gap-2.5">
