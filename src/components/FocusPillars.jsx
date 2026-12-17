@@ -31,19 +31,14 @@ function Proof({ item }) {
 // Four areas laid out as equal bento cells on a hairline grid, each pairing
 // its icon and index with the summary and clickable proof links.
 export default function FocusPillars() {
-  const cells = FOCUS_PILLARS.map((pillar, i) => {
+  const cells = FOCUS_PILLARS.map((pillar) => {
     const Icon = AREA_ICONS[pillar.id] ?? AREA_ICONS.systems;
     return {
       key: pillar.id,
       size: 'l',
       children: (
         <>
-          <div className="flex items-center justify-between gap-3">
-            {Icon && <Icon size={20} className="text-accent-body" aria-hidden="true" />}
-            <span className="font-mono text-[11px] text-text-dim">
-              {String(i + 1).padStart(2, '0')}
-            </span>
-          </div>
+          {Icon && <Icon size={20} className="text-accent-body" aria-hidden="true" />}
           <h3 className="display-sm mt-6 text-[28px] lg:text-[34px]">{pillar.label}</h3>
           <p className="mt-3 text-[15px] leading-relaxed text-text-primary/72">{pillar.blurb}</p>
           <div className="mt-4 flex flex-wrap gap-x-4 gap-y-0.5">

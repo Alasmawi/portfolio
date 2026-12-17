@@ -23,7 +23,9 @@ export default function Bento({ cells, className = '' }) {
   }
 
   const fillers = [];
-  for (const bp of ['base', 'sm', 'lg']) {
+  // Squares off the last row on wide screens only: on a phone or tablet the
+  // hatched squares read as stray boxes, not as a finished grid.
+  for (const bp of ['lg']) {
     const cols = COLUMNS[bp];
     const rem = (cols - (totals[bp] % cols)) % cols;
     for (let k = 0; k < rem; k++) {

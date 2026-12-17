@@ -8,14 +8,12 @@ const EASE = [0.2, 0.7, 0.1, 1];
 // projects: the featured projects, in order. onOpen(id) opens the project dialog.
 export default function Exhibition({ projects, onOpen }) {
   const reduce = useReducedMotion();
-  const n = projects.length;
 
   return (
     <div>
       {projects.map((p, i) => {
         const thumb = thumbOf(p);
         const odd = i % 2 === 1;
-        const counter = `${String(i + 1).padStart(2, '0')}/${String(n).padStart(2, '0')}`;
 
         const frameMotion = reduce
           ? {}
@@ -49,17 +47,6 @@ export default function Exhibition({ projects, onOpen }) {
               {...frameMotion}
               className="group glass-pane block w-full text-left lg:col-span-8"
             >
-              <span className="flex items-center justify-between border-b border-bone/15 bg-[#1B1D23] px-3 py-2">
-                <span className="flex items-center gap-2.5">
-                  <span className="flex items-center gap-1.5" aria-hidden="true">
-                    <span className="h-[7px] w-[7px] bg-[#5C5E66]" />
-                    <span className="h-[7px] w-[7px] bg-[#5C5E66]" />
-                    <span className="h-[7px] w-[7px] bg-[#5C5E66]" />
-                  </span>
-                  <span className="font-mono text-[11px] text-text-muted">{p.id}</span>
-                </span>
-                <span className="font-mono text-[11px] text-text-dim">{counter}</span>
-              </span>
 
               <span className="relative block aspect-[16/10] overflow-hidden bg-black/30">
                 {/* The cover, not the demo: a still made for this frame
