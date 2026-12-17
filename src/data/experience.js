@@ -47,7 +47,7 @@ export const EXPERIENCE = [
     start: '2026-02-01',
     end: '2026-06-30',
     points: [
-      'Built the police K9 unit’s monitoring system from start to finish: the screens people use, the cloud system behind them, and the link from the sensors to the cloud.',
+      'Built every part of the K9 unit’s monitoring system: the screens, the cloud side, and the link that carries the sensor readings between them.',
       'Designed the cloud side on AWS: services that receive the sensor data, process it, store it, and control who can see what.',
       'Added AI that spots unusual sensor readings and explains them as simple care advice.',
       'Showed the finished system working live to AWS mentors and the Ministry of Interior.',

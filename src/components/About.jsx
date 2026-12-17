@@ -35,19 +35,21 @@ export default function About() {
         <Reveal delay={0.08}>
           <div className="max-w-[62ch] space-y-4 text-[16px] leading-relaxed lg:text-[17px]">
             <p>
-              I’m Abdulla, a software engineer in Manama, Bahrain. I build the whole thing: the screens people
-              use, the logic behind them, and the servers they run on. I studied computer science at the
-              University of Bahrain, focusing on cloud computing, and for my last two years I also joined a
-              coding program where every project had to be defended in front of reviewers.
+              I’m Abdulla, and I work in Manama, Bahrain. The things I’ve built so far each started with
+              someone doing a job the hard way: a police unit keeping its dogs’ records on paper, an IT
+              department trying to catch renewals before they lapse. I studied computer science at the
+              University of Bahrain, and for my last two years I was also at Reboot01, where there are no
+              lectures or exams: a project passes only once you’ve explained your code to other students and
+              answered their questions.
             </p>
             <p>
-              At the AWS Cloud Innovation Center I built a system that helps the police K9 unit look after its
-              dogs. At the Bahrain Shura Council I built Bayyan, which tracks what the IT department pays for,
-              and moved a live database from the cloud to the Council’s own servers without losing any data.
+              The first became the K9 system, built at the AWS Cloud Innovation Center. The second became
+              Bayyan, at the Bahrain Shura Council, where I also moved a live database from the cloud to the
+              Council’s own servers without losing any data.
             </p>
             <p>
-              I’m looking for a job on a team that builds a product. On this site, every project says plainly
-              what works and what isn’t finished yet.
+              I’m looking for a place on a product team. Where a project here isn’t finished, its page says
+              how far it got.
             </p>
           </div>
 
