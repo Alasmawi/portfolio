@@ -19,8 +19,8 @@ export const EDUCATION = [
     // carries no count of its own.
     stats: [{ value: '132', label: 'credit hours' }],
     points: [
-      'Specialized in cloud architecture, security, networking and distributed systems, on a track built around the AWS Academy curriculum.',
-      'Senior capstone: the K9 Pavlov System, which I carried into the AWS Cloud Innovation Center internship.',
+      'Focused on cloud computing, security, networking and large systems, following Amazon’s AWS Academy courses.',
+      'My graduation project was the K9 Pavlov System, which I kept building during my AWS internship.',
     ],
     coursework: true,
   },
@@ -42,8 +42,8 @@ export const EDUCATION = [
       { value: '2', label: 'phases' },
     ],
     points: [
-      'Project-based on the 01-edu model, with no lectures or written exams. Each project is peer-reviewed and defended in a live audit before it passes.',
-      'Covers Go, algorithms, networking and full-stack web development. Brain-Book was built and audited in this program.',
+      'A hands-on program with no lectures or exams. Every project is reviewed by other students and defended live before it counts.',
+      'Covered Go, algorithms, networking and building full websites. My social network, Brain-Book, was built and defended here.',
     ],
     journey: true,
     // Most of the program's projects are public; the card links out to them.

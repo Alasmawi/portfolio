@@ -68,8 +68,9 @@ export default function Hero() {
             className="mt-7 max-w-[34rem] md:mt-9"
           >
             <p className="text-[17px] leading-[1.5] text-text-primary/85 md:text-[clamp(18px,1.35vw,21px)]">
-              I build software people rely on at work, and the infrastructure it runs on. Lately that’s a health
-              monitor for police dogs and a register that tells a security department what it’s about to owe.
+              I build software that teams use every day, and I set up the servers it runs on. My latest work
+              helps a police unit look after its dogs and helps a government department keep track of what it
+              pays for.
             </p>
 
             <div className="mt-8 flex flex-wrap items-center gap-2.5">

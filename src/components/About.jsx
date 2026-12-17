@@ -35,21 +35,19 @@ export default function About() {
         <Reveal delay={0.08}>
           <div className="max-w-[62ch] space-y-4 text-[16px] leading-relaxed lg:text-[17px]">
             <p>
-              I’m Abdulla, a software engineer in Manama, Bahrain. I want the whole of a system to be my
-              problem: the data model, the API, the screen someone uses, and the server it ends up on. I
-              studied Computer Science at the University of Bahrain on the cloud track, and spent the last two
-              years of it in Reboot Coding Institute’s program, where nothing passes until you defend it in a
-              live audit.
+              I’m Abdulla, a software engineer in Manama, Bahrain. I build the whole thing: the screens people
+              use, the logic behind them, and the servers they run on. I studied computer science at the
+              University of Bahrain, focusing on cloud computing, and for my last two years I also joined a
+              coding program where every project had to be defended in front of reviewers.
             </p>
             <p>
-              At the AWS Cloud Innovation Center I built a serverless monitoring platform for the Ministry of
-              Interior Police K9 Unit. At the Bahrain Shura Council I built Bayyan, a bilingual obligations
-              register piloted across four teams, and migrated a production database from Amazon RDS to
-              on-premises servers with no data loss.
+              At the AWS Cloud Innovation Center I built a system that helps the police K9 unit look after its
+              dogs. At the Bahrain Shura Council I built Bayyan, which tracks what the IT department pays for,
+              and moved a live database from the cloud to the Council’s own servers without losing any data.
             </p>
             <p>
-              I’d rather show what I’ve verified than what I’d like to be true, so every project here says
-              what’s proven and what isn’t yet. I’m looking for a role on a product team.
+              I’m looking for a job on a team that builds a product. On this site, every project says plainly
+              what works and what isn’t finished yet.
             </p>
           </div>
 

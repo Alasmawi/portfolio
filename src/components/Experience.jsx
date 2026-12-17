@@ -26,7 +26,7 @@ export default function Experience() {
   return (
     <section id="experience" className={`relative ${SECTION_Y} ${SECTION_PAD}`}>
       <div className={FRAME}>
-        <SectionHeader title="Experience" lead={`Two internships in ${YEAR}: one keeping a security department running, one building a platform from the collar on a dog to the cloud.`} />
+        <SectionHeader title="Experience" lead={`Two internships in ${YEAR}: IT security at the Shura Council, and building cloud software at AWS.`} />
         <div className="mt-8 grid gap-4 md:mt-10 md:gap-6">
           {EXPERIENCE.map((job, i) => {
             const months = monthsBetween(job.start, job.end);

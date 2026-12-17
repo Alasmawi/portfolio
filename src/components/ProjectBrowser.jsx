@@ -26,7 +26,7 @@ import { OPEN_PROJECT_EVENT } from '../lib/openProject';
 const ARCHITECTURE = { k9: K9Architecture, bayyan: BayyanArchitecture };
 
 const GITHUB_NOTE =
-  'The smaller builds live there: a web server on epoll, a Unix shell, a ray tracer, a networked shooter and a front-end framework, each written without the library that would normally do the work.';
+  'My smaller projects are there, like a web server, a command-line shell and a 3D renderer, each written from scratch.';
 
 // One reserved box for every kind of preview media, so switching project can't
 // move what is underneath it. A fixed height, not max-h: the previews are
@@ -449,7 +449,7 @@ export default function ProjectBrowser() {
       <div className={FRAME}>
         <SectionHeader
           title="Projects"
-          lead="The work I’d show first: two systems in use at government organizations in Bahrain, then the projects where I learned the most. Each one opens with its demo, its screens or how it’s wired."
+          lead="Five projects, each shown working. Open one to see a demo, screenshots or how it’s built."
         />
 
         <div className="mt-10 md:mt-16">
