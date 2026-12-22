@@ -40,7 +40,17 @@
     <!-- The first-load screen, painted before any script: an ink ground and a
          placeholder sphere where StrandField will draw the real one. The
          placeholder hides as soon as the canvas has drawn (html.sphere-on);
-         src/lib/boot.js fades the screen when the page is ready. -->
+         src/lib/boot.js fades the screen when the page is ready.
+         When the orb is the cosmic space (html.orb-space, set just below) the
+         sphere is never shown: one faint star breathes in the middle instead,
+         the same star the load screen starts from. -->
+    <script>
+      (function () {
+        var q = new URLSearchParams(location.search).get('orb');
+        var orb = q || 'cosmic';
+        if (orb === 'cosmic' || orb === 'fluid') document.documentElement.classList.add('orb-space');
+      })();
+    </script>
     <style>
       html { background: #0e0f12; }
       #boot { position: fixed; inset: 0; z-index: 55; background: #0e0f12; display: grid; place-items: center; transition: opacity .6s cubic-bezier(.2,.7,.1,1), visibility 0s linear .6s; }
@@ -49,7 +59,11 @@
       html.sphere-on #boot svg { opacity: 0; }
       #boot p { position: absolute; bottom: max(28px, env(safe-area-inset-bottom)); left: 0; right: 0; margin: 0; text-align: center; font: 500 11px/1 ui-monospace, Menlo, monospace; letter-spacing: .14em; text-transform: uppercase; color: #8d8f98; }
       @keyframes boot-spin { to { transform: rotate(360deg); } }
-      @media (prefers-reduced-motion: reduce) { #boot svg { animation: none; } }
+      html.orb-space #boot svg { display: none; }
+      html.orb-space #boot::before { content: ''; width: 3px; height: 3px; border-radius: 50%; background: #efe9dd; box-shadow: 0 0 14px 5px rgba(239,233,221,.18); opacity: .55; animation: boot-star 2.6s ease-in-out infinite; transition: opacity .3s; }
+      html.orb-space.sphere-on #boot::before { opacity: 0; animation: none; }
+      @keyframes boot-star { 50% { opacity: .9; box-shadow: 0 0 22px 8px rgba(239,233,221,.26); } }
+      @media (prefers-reduced-motion: reduce) { #boot svg, html.orb-space #boot::before { animation: none; } }
     </style>
   </head>
   <body>

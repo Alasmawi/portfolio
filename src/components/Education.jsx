@@ -5,6 +5,7 @@ import Reveal from './ui/Reveal';
 import SectionHeader, { FRAME, SECTION_PAD, SECTION_Y } from './ui/SectionHeader';
 import CourseworkModule from './ui/CourseworkModule';
 import ProgramJourney from './ui/ProgramJourney';
+import LoadImg from './ui/LoadImg';
 import Sheet from '../showcase/Sheet';
 import { EDUCATION } from '../data/education';
 
@@ -26,18 +27,19 @@ export default function Education() {
             <Reveal key={entry.id} delay={i * 0.06}>
               <article
                 data-strand="card"
-                className="grid gap-6 border border-bone/15 border-l-4 p-5 sm:p-7 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] lg:gap-10"
-                style={{ borderLeftColor: entry.current ? '#B0122B' : '#5C5E66' }}
+                className="relative grid gap-6 overflow-hidden border border-bone/15 border-l-4 p-5 sm:p-7 lg:min-h-[400px] lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] lg:gap-10"
+                style={{ borderLeftColor: entry.color, backgroundImage: `linear-gradient(100deg, ${entry.color}1f, transparent 34%)` }}
               >
-                <div>
-                  <div className="flex flex-wrap items-center gap-x-3">
-                    <span className="label" style={{ color: entry.color }}>
-                      {entry.school}
+                <div className="relative z-[1]">
+                  <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
+                    {entry.logo && <img src={entry.logo} alt="" className={`w-auto ${entry.logoClass}`} />}
+                    <span className="flex flex-col gap-1">
+                      <span className="label text-text-primary">{entry.school}</span>
+                      <span className="font-mono text-[11.5px] text-text-muted">{entry.period}</span>
                     </span>
-                    <span className="font-mono text-[11.5px] text-text-muted">{entry.period}</span>
                   </div>
 
-                  <h3 className="display-sm mt-4 text-[30px] sm:text-[40px]">
+                  <h3 className="display-sm mt-5 text-[30px] sm:text-[40px]">
                     <button
                       type="button"
                       onClick={() => setOpenId(entry.id)}
@@ -92,18 +94,31 @@ export default function Education() {
                   </div>
                 </div>
 
-                {entry.stats?.length > 0 && (
-                  <div className="flex gap-10 lg:flex-col lg:items-end lg:gap-6 lg:text-right">
-                    {entry.stats.map((s) => (
-                      <div key={s.label}>
-                        <div className="display-sm text-[48px] leading-none tabular-nums" style={{ color: entry.color }}>
-                          {s.value}
+                <div className="relative -mx-5 -mb-5 flex aspect-[4/3] items-end p-5 sm:-mx-7 sm:-mb-7 sm:aspect-[16/9] sm:p-7 lg:static lg:m-0 lg:aspect-auto lg:p-0">
+                  {entry.image && (
+                    <div className="place absolute inset-0 lg:left-auto lg:w-[62%]">
+                      <LoadImg
+                        src={entry.image}
+                        alt={entry.imageAlt}
+                        loading="lazy"
+                        decoding="async"
+                        className="h-full w-full object-cover"
+                      />
+                    </div>
+                  )}
+                  {entry.stats?.length > 0 && (
+                    <div className="relative z-[1] flex gap-8 lg:ml-auto">
+                      {entry.stats.map((s) => (
+                        <div key={s.label} className="flex items-baseline gap-2">
+                          <span className="display-sm text-[34px] leading-none tabular-nums" style={{ color: entry.color }}>
+                            {s.value}
+                          </span>
+                          <span className="label text-text-primary/85">{s.label}</span>
                         </div>
-                        <div className="label mt-2 text-text-muted">{s.label}</div>
-                      </div>
-                    ))}
-                  </div>
-                )}
+                      ))}
+                    </div>
+                  )}
+                </div>
               </article>
             </Reveal>
           ))}

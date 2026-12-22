@@ -229,3 +229,107 @@
     background-size: 180px 180px;
   }
 }
+
+/* SymbioteField, cosmic: while one card holds the spotlight the others step
+   back. Brightness, not opacity, so framer-motion's own opacity on the
+   exhibition frames is left alone. */
+html[data-symbiote] [data-strand="card"] {
+  transition: filter 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+}
+html[data-symbiote-focus] [data-strand="card"]:not([data-symbiote-focus]) {
+  filter: brightness(0.8) saturate(0.85);
+}
+@media (prefers-reduced-motion: reduce) {
+  html[data-symbiote] [data-strand="card"],
+  html[data-symbiote] .place { transition: none; }
+}
+
+/* Photos on the Experience and Education cards. The photo is part of the card:
+   it runs to the card's edges and fades out under the text (upward on small
+   screens, leftward on wide ones), with a shade at the foot for the line that
+   sits on it. While the space runs, cards outside the spotlight hold their
+   photo a little darker and quieter, with a hint of carmine. One number, 0 to
+   1, drives that. */
+@property --lit {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 1;
+}
+.place {
+  --lit: 1;
+  isolation: isolate;
+  transition: --lit 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+  mask-image: linear-gradient(180deg, transparent, rgb(0 0 0 / 0.55) 22%, #000 46%);
+}
+@media (min-width: 1024px) {
+  .place {
+    mask-image: linear-gradient(90deg, transparent, rgb(0 0 0 / 0.12) 16%, rgb(0 0 0 / 0.6) 38%, #000 62%);
+  }
+}
+html[data-symbiote] .place { --lit: 0; }
+html[data-symbiote] [data-strand="card"]:is([data-symbiote-focus], :hover, :focus-within) .place { --lit: 1; }
+.place img {
+  filter: saturate(calc(0.6 + 0.4 * var(--lit))) brightness(calc(0.72 + 0.2 * var(--lit)));
+}
+.place::before,
+.place::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+.place::before {
+  mix-blend-mode: color;
+  opacity: calc(0.22 * (1 - var(--lit)));
+  background: linear-gradient(120deg, #7d1030, #b0122b 45%, #4a1238);
+}
+.place::after {
+  background: linear-gradient(180deg, transparent 52%, rgb(8 9 11 / 0.86) 94%);
+}
+
+/* CosmicField: the canvas paints Contact's carmine itself, so the space can
+   flood it. Set only while the canvas is running, so without WebGL the
+   section keeps its own ground. */
+html[data-symbiote='cosmic'] #contact {
+  background-color: transparent;
+}
+
+/* CosmicField draws the nav bar as sky (its own canvas, just under the bar),
+   with the current link lit; the header drops its ground and underline. */
+html[data-symbiote-nav] header {
+  background-color: transparent;
+  border-color: transparent;
+}
+html[data-symbiote-nav] header nav a[aria-current='true'] {
+  text-decoration: none;
+  opacity: 1;
+}
+html[data-symbiote-nav] header nav ul a:not([aria-current='true']) {
+  opacity: 0.6;
+}
+
+/* CosmicField: content emerges in depth (once, as it comes into view). Uses
+   translate/scale/rotate, which compose with any transform framer-motion sets;
+   the parent gets the perspective (set inline by CosmicField). */
+html[data-symbiote3d] .emerge {
+  transform-origin: 50% 100%;
+  transition:
+    translate 0.95s cubic-bezier(0.16, 1, 0.3, 1),
+    scale 0.95s cubic-bezier(0.16, 1, 0.3, 1),
+    rotate 0.95s cubic-bezier(0.16, 1, 0.3, 1),
+    filter 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+}
+html[data-symbiote3d] .emerge.emerge:not(.emerged) {
+  translate: 0 44px;
+  scale: 0.9;
+  rotate: x 18deg;
+  filter: opacity(0) blur(3px);
+}
+
+/* The name load screen draws the name where it will land, so the real name
+   skips its own entrance (a 14px rise and fade) and holds that place. */
+html[data-symbiote-name-hold] #hero h1 {
+  transform: none !important;
+  opacity: 1 !important;
+}

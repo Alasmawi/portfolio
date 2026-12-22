@@ -4,7 +4,7 @@ import Reveal from './ui/Reveal';
 import TechTag from './ui/TechTag';
 import SectionHeader, { FRAME, SECTION_PAD, SECTION_Y } from './ui/SectionHeader';
 import Sheet from '../showcase/Sheet';
-import { monthsBetween, thumbOf } from '../showcase/registry';
+import { monthsBetween } from '../showcase/registry';
 import { EXPERIENCE } from '../data/experience';
 import { PROJECTS } from '../data/projects';
 import { openProject } from '../lib/openProject';
@@ -32,17 +32,17 @@ export default function Experience() {
           {EXPERIENCE.map((job, i) => {
             const months = monthsBetween(job.start, job.end);
             const project = job.projectId ? PROJECTS.find((p) => p.id === job.projectId) : null;
-            const thumb = project ? thumbOf(project) : null;
 
             return (
               <Reveal key={job.id} delay={i * 0.06}>
                 <article
                   data-strand="card"
-                  className="grid gap-6 border border-bone/15 border-l-4 p-5 sm:p-7 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] lg:gap-10"
-                  style={{ borderLeftColor: job.end ? '#5C5E66' : '#B0122B' }}
+                  className="relative grid gap-6 overflow-hidden border border-bone/15 border-l-4 p-5 sm:p-7 lg:min-h-[400px] lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] lg:gap-10"
+                  style={{ borderLeftColor: job.color, backgroundImage: `linear-gradient(100deg, ${job.color}1f, transparent 34%)` }}
                 >
-                  <div>
-                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                  <div className="relative z-[1]">
+                    <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+                      {job.logo && <img src={job.logo} alt="" className={`w-auto ${job.logoClass}`} />}
                       <span className="font-mono text-[11.5px] text-text-muted">{formatRange(job)}</span>
                       {!job.end && (
                         <span
@@ -55,7 +55,7 @@ export default function Experience() {
                       )}
                     </div>
 
-                    <h3 className="display-sm mt-4 text-[30px] sm:text-[40px]">
+                    <h3 className="display-sm mt-5 text-[30px] sm:text-[40px]">
                       <button
                         type="button"
                         onClick={() => setOpenId(job.id)}
@@ -84,32 +84,33 @@ export default function Experience() {
                     </button>
                   </div>
 
-                  {job.projectId && project && (
-                    <div>
+                  <div className="relative -mx-5 -mb-5 flex aspect-[4/3] items-end p-5 sm:-mx-7 sm:-mb-7 sm:aspect-[16/9] sm:p-7 lg:static lg:m-0 lg:aspect-auto lg:p-0">
+                    {job.image && (
+                      <div className="place absolute inset-0 lg:left-auto lg:w-[62%]">
+                        <LoadImg
+                          src={job.image}
+                          alt={job.imageAlt}
+                          loading="lazy"
+                          decoding="async"
+                          className="h-full w-full object-cover"
+                        />
+                      </div>
+                    )}
+                    {project && (
                       <button
                         type="button"
                         onClick={() => openProject(job.projectId)}
-                        aria-label={`Open ${project.name}`}
-                        className="group block w-full text-left"
+                        className="relative z-[1] flex w-full items-center gap-3 py-1 text-left font-mono text-[12px] text-text-primary hover:text-accent-bright"
                       >
-                        {thumb && (
-                          <span className="relative block aspect-[16/10] w-full overflow-hidden border border-bone/15">
-                            <LoadImg
-                              src={thumb}
-                              alt=""
-                              loading="lazy"
-                              decoding="async"
-                              className="h-full w-full object-cover object-top"
-                            />
-                          </span>
-                        )}
-                        <span className="mt-2 flex items-center justify-between font-mono text-[12px] text-text-muted group-hover:text-text-primary">
-                          <span>{project.name}</span>
-                          <ArrowUpRight size={14} aria-hidden="true" />
+                        {job.client && <img src={job.client.logo} alt="" className="h-9 w-auto" />}
+                        <span className="flex-1">
+                          Built here: {project.name}
+                          {job.client && <span className="block text-text-primary/75">for the {job.client.name}</span>}
                         </span>
+                        <ArrowUpRight size={14} aria-hidden="true" />
                       </button>
-                    </div>
-                  )}
+                    )}
+                  </div>
                 </article>
               </Reveal>
             );

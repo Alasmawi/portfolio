@@ -69,7 +69,7 @@ export default function Nav({ active }) {
             );
           })}
           <li>
-            <a {...link('contact')} className={`flex min-h-11 items-center px-2 underline-offset-[7px] hover:opacity-100 ${active === 'contact' ? 'underline decoration-2' : 'opacity-75'}`}>
+            <a {...link('contact')} aria-current={active === 'contact' ? 'true' : undefined} className={`flex min-h-11 items-center px-2 underline-offset-[7px] hover:opacity-100 ${active === 'contact' ? 'underline decoration-2' : 'opacity-75'}`}>
               Contact
             </a>
           </li>

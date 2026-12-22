@@ -1,15 +1,27 @@
-// `color` used to be each institution's own colour (UoB gold, Reboot teal).
-// Both are a quiet bone now: two extra hues on one section was noise, and the
-// school's name already says whose entry it is.
+// `color` is each institution's own colour, taken from its logo (UoB gold,
+// Reboot teal). It marks the card's edge, track and figures; the rest stays
+// bone. `logo` is the school's mark in its version for dark grounds, and
+// `logoClass` sets its height so the marks carry equal weight.
 //
 // `from`/`to` are years and drive the parallel-tracks figure in Education.jsx;
 // the text matches the CV's Education section.
+//
+// `image` is a photo of the campus, 16:10, and `imageAlt` describes it.
+import uobImg from '../assets/places/uob.webp';
+import rebootImg from '../assets/places/reboot.webp';
+import uobLogo from '../assets/logos/uob.png';
+import rebootLogo from '../assets/logos/reboot.png';
+
 export const EDUCATION = [
   {
     id: 'uob',
     school: 'University of Bahrain',
     short: 'UoB',
-    color: '#C8C2B6',
+    logo: uobLogo,
+    logoClass: 'h-[64px]',
+    image: uobImg,
+    imageAlt: 'A round hall and gardens on the University of Bahrain campus',
+    color: '#CFA564',
     degree: 'B.Sc. Computer Science',
     track: 'Cloud Computing',
     period: '2022 - 2026',
@@ -28,7 +40,11 @@ export const EDUCATION = [
     id: 'reboot',
     school: 'Reboot Coding Institute',
     short: 'Reboot01',
-    color: '#C8C2B6',
+    logo: rebootLogo,
+    logoClass: 'h-[34px]',
+    image: rebootImg,
+    imageAlt: 'The computer room at the Reboot01 campus, with a nebula projected on its arched ceiling',
+    color: '#1FD0CB',
     degree: 'Full Stack Development',
     track: 'DevOps specialization',
     period: '2024 - 2026',
