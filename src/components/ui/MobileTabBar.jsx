@@ -7,7 +7,7 @@ import { scrollToSection } from '../../lib/scrollToSection';
 // Contact is the fifth tab rather than a separate floating button: two fixed
 // layers in one corner stack and cover each other.
 //
-// Labels are sentence case at 11px. They used to be mono uppercase with
+// Labels are sentence case at 12px (11 on the narrowest phones). They used to be mono uppercase with
 // tracking, which made "EXPERIENCE" 72px wide in a 76px cell — it ran into
 // "EDUCATION" beside it and read as one word.
 export default function MobileTabBar({ active }) {
@@ -38,7 +38,7 @@ export default function MobileTabBar({ active }) {
                 }`}
               >
                 <Icon size={18} strokeWidth={1.75} aria-hidden="true" />
-                <span className="text-[10.5px] font-medium leading-none">{label}</span>
+                <span className="text-[11px] font-medium min-[360px]:text-[12px] leading-none">{label}</span>
               </a>
             </li>
           );

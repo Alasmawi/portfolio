@@ -1,7 +1,5 @@
-import { FileText } from 'lucide-react';
 import Reveal from './ui/Reveal';
 import { FRAME, SECTION_PAD, SECTION_Y } from './ui/SectionHeader';
-import { CV_HASH, openCvRequest } from '../lib/cvRequest';
 
 // The facts a recruiter scans for, as a short list under the prose. Everything
 // here is a fact stated elsewhere on the page.
@@ -33,7 +31,7 @@ export default function About() {
         </Reveal>
 
         <Reveal delay={0.08}>
-          <div className="max-w-[62ch] space-y-4 text-[16px] leading-relaxed lg:text-[17px]">
+          <div className="max-w-[62ch] space-y-4 text-[17px] leading-relaxed">
             <p>
               I’m a software engineer based in Bahrain, working across web applications and cloud
               infrastructure. I hold a B.Sc. in Computer Science from the University of Bahrain and trained at
@@ -51,7 +49,7 @@ export default function About() {
             {FACTS.map((f) => (
               <div key={f.label} className="grid grid-cols-[104px_minmax(0,1fr)] gap-3 border-b border-ink/20 py-3 sm:grid-cols-[140px_minmax(0,1fr)]">
                 <dt className="label pt-0.5">{f.label}</dt>
-                <dd className="text-[15px] leading-snug">{f.value}</dd>
+                <dd className="text-[16px] leading-snug">{f.value}</dd>
               </div>
             ))}
           </dl>
@@ -59,10 +57,6 @@ export default function About() {
           <div className="mt-8 flex flex-wrap gap-2.5">
             <a href="#contact" className="btn btn-primary">
               Get in touch
-            </a>
-            <a href={CV_HASH} onClick={openCvRequest} className="btn btn-ghost glass-control">
-              <FileText size={15} aria-hidden="true" />
-              Request CV
             </a>
           </div>
         </Reveal>

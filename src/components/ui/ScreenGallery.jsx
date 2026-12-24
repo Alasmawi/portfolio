@@ -79,7 +79,7 @@ export default function ScreenGallery({ items = [] }) {
             />
           </AnimatePresence>
 
-          <span className="absolute right-2.5 top-2.5 rounded-none bg-black/60 px-2.5 py-1 font-mono text-[10.5px] tabular-nums text-text-primary backdrop-blur-sm">
+          <span className="absolute right-2.5 top-2.5 rounded-none bg-black/60 px-2.5 py-1 font-mono text-[12.5px] tabular-nums text-text-primary backdrop-blur-sm">
             {index + 1} / {count}
           </span>
 
@@ -111,7 +111,7 @@ export default function ScreenGallery({ items = [] }) {
             href={item.src}
             target="_blank"
             rel="noreferrer"
-            className="flex shrink-0 items-center gap-1.5 font-mono text-[11px] text-text-muted transition-colors hover:text-accent-bright"
+            className="flex shrink-0 items-center gap-1.5 font-mono text-[13px] text-text-muted transition-colors hover:text-accent-bright"
           >
             <Maximize2 size={12} aria-hidden="true" />
             Full size

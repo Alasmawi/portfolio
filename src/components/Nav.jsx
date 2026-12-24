@@ -1,13 +1,12 @@
 import { useEffect, useState } from 'react';
-import { FileText } from 'lucide-react';
 import { LINKS } from '../data/navLinks';
 import { CV_HASH, openCvRequest } from '../lib/cvRequest';
 import { scrollToSection } from '../lib/scrollToSection';
 import { FRAME, SECTION_PAD } from './ui/SectionHeader';
 
-// A bar across the top. On phones it is slim and holds only the logo spot and
-// the CV button, so the sphere has somewhere to dock; the section links stay
-// in the dock at the bottom, where a thumb is.
+// A bar across the top from `md` up. On phones it is only the site's name, and
+// it scrolls away with the page: the section links are in the dock at the
+// bottom, where a thumb is, and two fixed bars took an eighth of the screen.
 //
 // Over the cover it has no ground of its own, so the carmine block runs to the
 // top edge of the window behind it. Once the page has scrolled it takes the ink
@@ -37,8 +36,8 @@ export default function Nav({ active }) {
 
   return (
     <header
-      className={`fixed inset-x-0 top-0 z-50 transition-colors duration-200 ${SECTION_PAD} ${
-        scrolled ? 'border-b border-bone/15 bg-ink' : 'border-b border-transparent'
+      className={`absolute inset-x-0 top-0 z-50 md:fixed transition-colors duration-200 ${SECTION_PAD} ${
+        scrolled ? 'border-b border-transparent md:border-bone/15 md:bg-ink' : 'border-b border-transparent'
       }`}
     >
       <nav aria-label="Primary" className={`${FRAME} label flex h-12 items-center md:h-[60px] gap-6 text-bone`}>
@@ -75,9 +74,8 @@ export default function Nav({ active }) {
           </li>
         </ul>
 
-        <a href={CV_HASH} onClick={openCvRequest} aria-label="Request my CV" className="ml-auto flex min-h-9 items-center gap-1.5 border-[1.5px] md:ml-0 border-bone/70 px-3 hover:border-bone">
-          <FileText size={13} aria-hidden="true" />
-          CV
+        <a href={CV_HASH} onClick={openCvRequest} className="hidden min-h-11 items-center border-[1.5px] border-bone/70 px-3 hover:border-bone md:flex">
+          Request CV
         </a>
       </nav>
     </header>

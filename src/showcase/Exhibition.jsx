@@ -1,12 +1,11 @@
 import { motion, useReducedMotion } from 'framer-motion';
-import { ArrowUpRight, Film } from 'lucide-react';
-import TechTag from '../components/ui/TechTag';
+import { Film } from 'lucide-react';
 import { thumbOf } from './registry';
 import LoadImg from '../components/ui/LoadImg';
 
 const EASE = [0.2, 0.7, 0.1, 1];
 
-// projects: the featured projects, in order. onOpen(id) opens the project dialog.
+// projects: the featured projects, in order. onOpen(id, event) opens the project.
 export default function Exhibition({ projects, onOpen }) {
   const reduce = useReducedMotion();
 
@@ -41,7 +40,7 @@ export default function Exhibition({ projects, onOpen }) {
           >
             <motion.button
               type="button"
-              onClick={() => onOpen(p.id)}
+              onClick={(e) => onOpen(p.id, e)}
               aria-label={`Open ${p.name}`}
               data-strand="card"
               style={reduce ? undefined : { transformPerspective: 1200 }}
@@ -72,31 +71,26 @@ export default function Exhibition({ projects, onOpen }) {
               {...textMotion}
               className={`mt-6 border-l-4 border-[#B0122B] pl-5 lg:col-span-4 lg:mt-0 ${odd ? 'lg:order-first' : ''}`}
             >
-              <p className="label text-accent-body">{p.context ?? p.tagline}</p>
+              <p className="text-[15px] text-accent-body">{p.context ?? p.tagline}</p>
               <h3 className="mt-3">
                 <button
                   type="button"
-                  onClick={() => onOpen(p.id)}
+                  onClick={(e) => onOpen(p.id, e)}
                   className="display-sm block text-left text-[36px] transition-colors hover:text-accent-bright sm:text-[48px] lg:text-[clamp(44px,4vw,64px)]"
                 >
                   {p.name}
                 </button>
               </h3>
-              <p className="mt-4 text-[15.5px] leading-relaxed text-text-primary/75">
+              <p className="mt-4 text-[17px] leading-relaxed text-text-primary/85">
                 {p.summary ?? p.description}
               </p>
-              <div className="mt-4 flex flex-wrap gap-1.5">
-                {(p.tags ?? []).slice(0, 4).map((tag) => (
-                  <TechTag key={tag} name={tag} />
-                ))}
-              </div>
+              <p className="mt-3 text-[15px] text-text-muted">{(p.tags ?? []).slice(0, 3).join(', ')}</p>
               <button
                 type="button"
-                onClick={() => onOpen(p.id)}
-                className="label mt-6 inline-flex items-center gap-1.5 text-text-primary/80 transition-colors hover:text-text-primary"
+                onClick={(e) => onOpen(p.id, e)}
+                className="mt-2 inline-flex min-h-11 items-center text-[16px] font-semibold text-text-primary underline decoration-bone/40 underline-offset-4 transition-colors hover:decoration-bone"
               >
                 Open project
-                <ArrowUpRight size={14} aria-hidden="true" />
               </button>
             </motion.div>
           </article>

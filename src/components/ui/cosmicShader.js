@@ -14,19 +14,31 @@
 // with a carmine pool and a rose rule under the current section's link
 // (uNav: its left and right edge, and how much it shows).
 //
+// The project canvas (uLayer 3, CosmicReveal) is one cloud that grows out of
+// the card that was opened until it is the whole ground (uGrow: x, y, radius;
+// uGrowLook: rim glow, zoom, how far it has calmed for reading, scrolled).
+//
 // Inside the space: stars at three depths that drift with the scroll, a
 // carmine nebula, and now and then a comet. No highlights, no glare.
+//
+// Cost: the cloud's shape and the nebula are layered noise, by far the dearest
+// part, and also soft, with nothing finer than about 20px. So for the two big
+// canvases (0 and 3) FIELD works them out on a small texture, a ninth of the
+// page's pixels, and PAINT stretches that over the screen and draws only what
+// is sharp at full size: the stars, the comets and Contact's edges.
 
 export const VERT = 'attribute vec2 a; void main(){ gl_Position = vec4(a, 0.0, 1.0); }';
 
-export const FRAG = `precision highp float;
+const COMMON = `precision highp float;
 uniform vec2 uRes; uniform float uScale; uniform float uTime; uniform float uScroll;
 uniform vec3 uB[24]; uniform float uK;
 uniform vec4 uCard; uniform float uCardR;
 uniform vec4 uRed; uniform float uFlood;
 uniform vec4 uKey[4]; uniform float uKeyOn;
-uniform float uLayer; uniform vec3 uIris; uniform float uComets; uniform vec3 uNav; uniform vec2 uPtr;
+uniform float uLayer; uniform float uComets; uniform vec3 uNav; uniform vec2 uPtr;
 uniform float uIntro; uniform float uIT; uniform vec3 uHero; uniform vec4 uName; uniform float uFade;
+uniform vec3 uGrow; uniform vec4 uGrowLook;
+float gStar = 1.0; // how bright the stars are; an open project thins them behind its words
 const vec3 BONE = vec3(0.937, 0.914, 0.867);
 const vec3 CARMINE = vec3(0.69, 0.071, 0.169);
 const vec3 ROSE = vec3(0.918, 0.373, 0.439);
@@ -43,33 +55,6 @@ float noise(vec3 x){ vec3 i = floor(x); vec3 f = fract(x); f = f*f*(3.0-2.0*f);
 float smin(float a, float b, float k){ float h = max(k-abs(a-b),0.0)/k; return min(a,b) - h*h*k*0.25; }
 float sdBox(vec2 p, vec2 b, float r){ vec2 q = abs(p)-b+r; return length(max(q,0.0)) + min(max(q.x,q.y),0.0) - r; }
 float rectD(vec2 p, vec4 r, float grow, float rad){ return sdBox(p - (r.xy+r.zw)*0.5, (r.zw-r.xy)*0.5 + grow, rad); }
-
-// Distance to the nearest key item's island in Contact (negative inside).
-float keyD(vec2 p){
- float d = 1e5;
- if (uKeyOn < 0.01) return d;
- for (int i = 0; i < 4; i++){ vec4 r = uKey[i]; if (r.z <= r.x) continue;
-  vec2 c = (r.xy+r.zw)*0.5; vec2 h = (r.zw-r.xy)*0.5*uKeyOn + 22.0*uKeyOn;
-  d = min(d, sdBox(p-c, h, 0.0)); }
- return d; }
-
-float spaceD(vec2 p){
- if (uLayer > 0.5) return length(p-uIris.xy) - uIris.z;
- float d = 1e5;
- for (int i = 0; i < 24; i++){ vec3 b = uB[i]; if (b.z < 0.5) continue; d = smin(d, length(p-b.xy)-b.z, uK); }
- if (uCardR > 0.0){
-  float bd = sdBox(p-uCard.xy, uCard.zw, 0.0);
-  bd = max(bd, length(p - vec2(uCard.x, uCard.y - uCard.w)) - uCardR);
-  d = smin(d, bd, 50.0);
- }
- if (uRed.w > uRed.y){
-  // The flood: the Contact section, down to a wavy front that moves with the scroll.
-  float front = uFlood + (noise(vec3(p.x*0.003, uTime*0.12, 1.0))-0.5)*30.0*clamp((uFlood - uRed.y)/200.0, 0.0, 1.0);
-  float fd = max(rectD(p, uRed, 0.0, 0.0), p.y - front);
-  d = smin(d, fd, 70.0);
- }
- return d + (noise(vec3(p*0.005, uTime*0.08))-0.5)*5.0;
-}
 
 float stars(vec2 q, float cell, float rad, float seed, float px){
  vec2 g = q/cell; vec2 ci = floor(g); vec2 f = (fract(g)-0.5)*cell;
@@ -100,25 +85,29 @@ float comets(vec2 p, vec2 view){
 // Depth: each layer sits at its own distance, so it drifts at its own rate
 // with the scroll and with the pointer (uPtr, -1..1): far ones barely move,
 // near ones move most. The lens bends the near layers more than the far.
-vec3 sky(vec2 p, vec2 lens, float depth, float px, vec2 view){
+float nebula(vec2 p, vec2 lens){
+ vec2 qn = p + lens*0.6 + vec2(0.0, uScroll*0.03) + uPtr*vec2(1.0, 0.6)*7.0;
+ return noise(vec3(qn*0.0022, uTime*0.012))*0.65 + noise(vec3(qn*0.006, uTime*0.02+4.0))*0.35; }
+// dust in front of everything: dark, soft, moving fastest
+float dustAt(vec2 p, vec2 lens){
+ vec2 qd = p + lens*1.3 + vec2(0.0, uScroll*0.16) + uPtr*vec2(1.0, 0.6)*34.0;
+ return noise(vec3(qd*0.0035, uTime*0.01 + 9.0))*0.7 + noise(vec3(qd*0.009, 3.0))*0.3; }
+vec3 skyWith(vec2 p, vec2 lens, float depth, float px, vec2 view, float neb, float dust){
  vec2 P = uPtr*vec2(1.0, 0.6);
  vec3 s = DEEP;
  vec2 qf = p + lens*0.4 + vec2(0.0, uScroll*0.02) + P*4.0;
- s += BONE*stars(qf, 84.0, 0.6, 7.0, px)*0.3;
- vec2 qn = p + lens*0.6 + vec2(0.0, uScroll*0.03) + P*7.0;
- float neb = noise(vec3(qn*0.0022, uTime*0.012))*0.65 + noise(vec3(qn*0.006, uTime*0.02+4.0))*0.35;
+ s += gStar*BONE*stars(qf, 84.0, 0.6, 7.0, px)*0.3;
  s += CARMINE*smoothstep(0.42, 0.88, neb)*0.36 + ROSE*smoothstep(0.72, 0.98, neb)*0.12;
- s += BONE*stars(p + lens*0.8 + vec2(0.0, uScroll*0.06) + P*12.0, 110.0, 1.25, 1.0, px)*1.2;
+ s += gStar*BONE*stars(p + lens*0.8 + vec2(0.0, uScroll*0.06) + P*12.0, 110.0, 1.25, 1.0, px)*1.2;
  vec2 qc = p + lens + vec2(0.0, uScroll*0.11) + P*22.0;
- s += BONE*stars(qc, 56.0, 0.85, 2.0, px)*0.55;
+ s += gStar*BONE*stars(qc, 56.0, 0.85, 2.0, px)*0.55;
  s += BONE*comets(p + lens*0.8, view)*uComets*0.9;
- // dust in front of everything: dark, soft, moving fastest
- vec2 qd = p + lens*1.3 + vec2(0.0, uScroll*0.16) + P*34.0;
- float dust = noise(vec3(qd*0.0035, uTime*0.01 + 9.0))*0.7 + noise(vec3(qd*0.009, 3.0))*0.3;
  s *= 1.0 - 0.45*smoothstep(0.5, 0.82, dust);
  // seen through a thick liquid: darker near the walls, deeper in the middle
  return s*(0.4 + 0.6*smoothstep(0.0, 0.5, depth));
 }
+vec3 sky(vec2 p, vec2 lens, float depth, float px, vec2 view){
+ return skyWith(p, lens, depth, px, view, nebula(p, lens), dustAt(p, lens)); }
 
 // ---- the nebula: a cloud with eroded, wispy edges -------------------------
 float fbm(vec3 x){ float v = 0.0; float a = 0.5;
@@ -133,8 +122,10 @@ float cloud(vec2 pp, float t){
 float nebMask(vec2 p, vec2 c, float R, float t){
  float dd = length((p - c)*vec2(0.85, 1.0))/max(R, 1.0);
  return smoothstep(0.0, 0.55, (1.0 - dd) + (cloud(p, t) - 0.47)*1.2); }
-float ease(float x){ x = clamp(x, 0.0, 1.0); return 1.0 - pow(1.0 - x, 3.0); }
+float ease(float x){ x = clamp(x, 0.0, 1.0); return 1.0 - pow(1.0 - x, 3.0); }`;
 
+// The load screen and the nav bar: one pass at full size.
+export const FRAG = `${COMMON}
 // ---- load screens (front canvas, uLayer 1) ---------------------------------
 // uIntro picks one: 0 a star ignites and the space unfurls from it; 1 space
 // pours in from the top like ink in water; 2 a flight through stars that
@@ -196,22 +187,88 @@ void main(){
   col = mix(col, BONE, 0.14*(1.0 - smoothstep(0.0, 1.0, view.y - p.y - 0.5)));
   gl_FragColor = vec4(max(col, 0.0), 1.0); return;
  }
- if (uLayer > 0.5){ gl_FragColor = introColor(p, px, view); return; }
- bool red = p.x >= uRed.x && p.x <= uRed.z && p.y >= uRed.y && p.y <= uRed.w;
- float d = spaceD(p);
- if (d > 110.0){
-  if (!red){ gl_FragColor = vec4(0.0); return; }
-  gl_FragColor = vec4(WINE, 1.0); return;
+ gl_FragColor = introColor(p, px, view);
+}`;
+
+// The soft part of the two big canvases, on the small texture:
+// r how deep into the cloud, g nebula, b dust, a the project cloud's light.
+export const FIELD = `${COMMON}
+float spaceD(vec2 p){
+ float d = 1e5;
+ for (int i = 0; i < 24; i++){ vec3 b = uB[i]; if (b.z < 0.5) continue; d = smin(d, length(p-b.xy)-b.z, uK); }
+ if (uCardR > 0.0){
+  float bd = sdBox(p-uCard.xy, uCard.zw, 0.0);
+  bd = max(bd, length(p - vec2(uCard.x, uCard.y - uCard.w)) - uCardR);
+  d = smin(d, bd, 50.0);
  }
- // The cloud: the blobs give where it is dense; noise in page space erodes
- // the edge into wisps that reach out ~90px and thins patches of the body.
- float v = -d/160.0 + 0.25 + (cloud(p + vec2(0.0, uScroll), uTime) - 0.47)*1.2;
+ if (uRed.w > uRed.y){
+  // The flood: the Contact section, down to a wavy front that moves with the scroll.
+  float front = uFlood + (noise(vec3(p.x*0.003, uTime*0.12, 1.0))-0.5)*30.0*clamp((uFlood - uRed.y)/200.0, 0.0, 1.0);
+  float fd = max(rectD(p, uRed, 0.0, 0.0), p.y - front);
+  d = smin(d, fd, 70.0);
+ }
+ return d + (noise(vec3(p*0.005, uTime*0.08))-0.5)*5.0;
+}
+
+void main(){
+ vec2 p = vec2(gl_FragCoord.x, uRes.y - gl_FragCoord.y)/uScale;
+ float v; vec2 q = p; float lit = 0.0;
+ if (uLayer > 2.5){
+  float dist = length((p - uGrow.xy)*vec2(1.0, 0.86));
+  float base = (uGrow.z - dist)/150.0 + 0.25;
+  if (base < -0.75){ gl_FragColor = vec4(0.0); return; } // beyond the noise's reach
+  v = base + (cloud(p + vec2(0.0, uScroll), uTime) - 0.47)*1.3;
+  q = uGrow.xy + (p - uGrow.xy)/uGrowLook.y;
+  if (v > -0.1) lit = fbm(vec3(q*0.0062 + vec2(0.0, uScroll*0.004), 6.0 + uTime*0.03));
+ } else {
+  float d = spaceD(p);
+  if (d > 110.0){ gl_FragColor = vec4(0.0); return; }
+  // The cloud: the blobs give where it is dense; noise in page space erodes
+  // the edge into wisps that reach out ~90px and thins patches of the body.
+  v = -d/160.0 + 0.25 + (cloud(p + vec2(0.0, uScroll), uTime) - 0.47)*1.2;
+ }
+ // a little past the edge, so stretching the texture does not dim the rim
+ if (v < -0.1){ gl_FragColor = vec4(0.0); return; }
+ gl_FragColor = vec4(clamp(v, 0.0, 1.0), nebula(q, vec2(0.0)), dustAt(q, vec2(0.0)), lit);
+}`;
+
+// The sharp part, at full size, over the stretched field.
+export const PAINT = `${COMMON}
+uniform sampler2D uField;
+// Distance to the nearest key item's island in Contact (negative inside).
+float keyD(vec2 p){
+ float d = 1e5;
+ if (uKeyOn < 0.01) return d;
+ for (int i = 0; i < 4; i++){ vec4 r = uKey[i]; if (r.z <= r.x) continue;
+  vec2 c = (r.xy+r.zw)*0.5; vec2 h = (r.zw-r.xy)*0.5*uKeyOn + 22.0*uKeyOn;
+  d = min(d, sdBox(p-c, h, 0.0)); }
+ return d; }
+
+vec4 growColor(vec2 p, float px, vec2 view, vec4 f){
+ float v = f.r;
  float al = smoothstep(0.0, 0.6, v);
- if (al <= 0.002){
-  if (!red){ gl_FragColor = vec4(0.0); return; }
-  gl_FragColor = vec4(WINE, 1.0); return;
- }
- vec3 col = sky(p, vec2(0.0), clamp(v, 0.0, 1.0), px, view);
+ if (al <= 0.002) return vec4(0.0);
+ // where the words are it goes dark and the stars thin out, everywhere once scrolled
+ float words = max(smoothstep(view.y*0.2, view.y*0.36, p.y), uGrowLook.w)*uGrowLook.z;
+ gStar = mix(1.0, 0.1, words);
+ vec2 q = uGrow.xy + (p - uGrow.xy)/uGrowLook.y;
+ vec3 col = skyWith(q, vec2(0.0), v, px, view, f.g, f.b);
+ col += (CARMINE*0.62*smoothstep(0.38, 0.72, f.a) + ROSE*0.16*smoothstep(0.58, 0.8, f.a))*v;
+ col *= 1.0 - 0.8*words;
+ float rim = al*(1.0 - al)*4.0;
+ col += (CARMINE*0.5 + ROSE*0.12*rim)*rim*uGrowLook.x;
+ return vec4(max(col, 0.0)*al, al); }
+
+void main(){
+ vec2 p = vec2(gl_FragCoord.x, uRes.y - gl_FragCoord.y)/uScale;
+ float px = 1.0/uScale; vec2 view = uRes/uScale;
+ vec4 f = texture2D(uField, gl_FragCoord.xy/uRes);
+ if (uLayer > 2.5){ gl_FragColor = growColor(p, px, view, f); return; }
+ bool red = p.x >= uRed.x && p.x <= uRed.z && p.y >= uRed.y && p.y <= uRed.w;
+ float v = f.r;
+ float al = smoothstep(0.0, 0.6, v);
+ if (al <= 0.002){ gl_FragColor = red ? vec4(WINE, 1.0) : vec4(0.0); return; }
+ vec3 col = skyWith(p, vec2(0.0), v, px, view, f.g, f.b);
  col += CARMINE*0.3*al*(1.0 - al); // the thin wisps carry a little warmth
  if (red){
   float kd = keyD(p);

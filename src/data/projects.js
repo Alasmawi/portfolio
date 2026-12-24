@@ -68,7 +68,11 @@ const ENTRIES = [
     private: true,
     summary:
       'A monitoring platform that gives the police K9 unit one view of each dog’s health, kennel conditions and handler, replacing paper records.',
-    proof: ['ESP32 collar → IoT Core', 'Bedrock care guidance', 'Live demo to MoI'],
+    proof: [
+      'Collar, kennel and food sensors in one view',
+      'Care guidance from Amazon Bedrock',
+      'Demonstrated live to the Ministry of Interior',
+    ],
     description:
       'Built for the Ministry of Interior’s police K9 unit. A custom ESP32 collar, kennel sensors and a smart food scale report through a Raspberry Pi 5 gateway to AWS IoT Core. Lambda applies the detection rules and stores readings in DynamoDB, Amazon Bedrock turns flagged readings into care guidance, and Cognito limits each role to its own view. It started as my graduation project, was developed further at the AWS Cloud Innovation Center, and was demonstrated live to AWS mentors and the Ministry.',
     tags: ['AWS IoT Core', 'Lambda', 'DynamoDB', 'Amazon Bedrock', 'Cognito', 'API Gateway', 'ESP32', 'React'],
@@ -121,7 +125,11 @@ const ENTRIES = [
     private: true,
     summary:
       'A bilingual register of the IT department’s phone lines, licences and contracts, with alerts before each renewal falls due.',
-    proof: ['English + Arabic, RTL', 'Bills read from PDF, traced to source', 'Piloted across 4 teams'],
+    proof: [
+      'Reads monthly bills from PDF and links each amount to its line',
+      'Used in a pilot by four teams',
+      'English and Arabic',
+    ],
     // Shown in the dialog. The screens come from a demo copy, and every amount
     // is blurred so nobody reads them as the Council's real spend.
     notice: 'The screens show mock data from a demo copy, not the Council’s records. Amounts are blurred.',
@@ -202,8 +210,8 @@ const ENTRIES = [
     language: 'Shell',
     featured: true,
     summary:
-      'One microservices application deployed five ways, from virtual machines to AWS, with the verified status of each stage stated.',
-    proof: ['Verified on k3d', 'Terraform validated, not applied', 'GitLab brought up by Ansible'],
+      'The same backend on VMs, Docker, Kubernetes, AWS and GitLab CI. Three stages run; the AWS stage is written and validated but not deployed.',
+    proof: ['Verified on VMs, Docker and k3d', 'Terraform for AWS, validated', 'GitLab brought up by Ansible'],
     description:
       'A movie catalogue API and a separate billing service connected through RabbitMQ, deployed in turn on Vagrant VMs, Docker, a K3s Kubernetes cluster, AWS through Terraform, and GitLab CI provisioned by Ansible. The first two stages are fully verified and the Kubernetes stage is verified on k3d. The Terraform configuration validates but has not been applied, and the CI pipelines have not yet run end to end.',
     tags: ['Kubernetes', 'K3s', 'Docker', 'Terraform', 'AWS', 'RabbitMQ', 'Ansible', 'GitLab CI'],
@@ -228,7 +236,11 @@ const ENTRIES = [
     featured: true,
     summary:
       'Answers questions from a team’s internal documents and cites the passages each answer is drawn from.',
-    proof: ['94% retrieval hit rate', '264 automated tests', 'Runs fully local'],
+    proof: [
+      'Finds the right passage for 94% of test questions',
+      'Says so when the answer isn’t there',
+      'Can run entirely on your own servers',
+    ],
     description:
       'Documents are split by heading, embedded and searched with FAISS. Each answer cites its sources, and when the documents do not contain an answer the system says so instead of guessing. Citations are checked against the answer before they are shown. It runs fully on-premises through Ollama, or against the OpenAI API. It finds the correct passage for 94% of test questions and is covered by 264 automated tests. Built with Python, FastAPI and FAISS.',
     tags: ['Python', 'FastAPI', 'FAISS', 'sentence-transformers', 'Ollama', 'SQLite', 'React'],
@@ -247,7 +259,7 @@ const ENTRIES = [
     featured: true,
     summary:
       'Counts people in images, video or a live camera feed, and keeps a record of every run.',
-    proof: ['YOLOv8 behind FastAPI', 'Zone alerts', 'CSV + Excel export'],
+    proof: ['Detects 91.55% of people on the test set', 'About 108 ms per image on a CPU', 'Exports to CSV and Excel'],
     description:
       'A YOLOv8 model served through FastAPI returns a count, bounding boxes and a confidence score for each person. It supports zone alerts, and every run can be reviewed or exported to CSV or Excel. On the test set it detects 91.55% of people at about 108 ms per image on a CPU. Built with Python, FastAPI, YOLOv8 and React.',
     tags: ['Python', 'FastAPI', 'YOLOv8', 'OpenCV', 'React', 'SQLite'],

@@ -19,6 +19,7 @@ export const EDUCATION = [
     short: 'UoB',
     logo: uobLogo,
     logoClass: 'h-[64px]',
+    logoRatio: 182 / 216,
     image: uobImg,
     imageAlt: 'A round hall and gardens on the University of Bahrain campus',
     color: '#CFA564',
@@ -27,12 +28,9 @@ export const EDUCATION = [
     period: '2022 - 2026',
     from: 2022,
     to: 2026,
-    // The whole degree. The coursework list under it is a selection, so it
-    // carries no count of its own.
-    stats: [{ value: '132', label: 'credit hours' }],
     points: [
-      'Cloud computing track covering architecture, security, networking and distributed systems, aligned with AWS Academy.',
       'Graduation project: the K9 Pavlov System, continued at the AWS Cloud Innovation Center.',
+      'Cloud computing track covering architecture, security, networking and distributed systems, aligned with AWS Academy.',
     ],
     coursework: true,
   },
@@ -42,6 +40,7 @@ export const EDUCATION = [
     short: 'Reboot01',
     logo: rebootLogo,
     logoClass: 'h-[34px]',
+    logoRatio: 516 / 143,
     image: rebootImg,
     imageAlt: 'The computer room at the Reboot01 campus, with a nebula projected on its arched ceiling',
     color: '#1FD0CB',
@@ -53,19 +52,10 @@ export const EDUCATION = [
     // The specialisation phase is still running — rebootJourney.js marks it
     // `active`, which is where the live dot comes from.
     current: true,
-    stats: [
-      { value: '24', label: 'months' },
-      { value: '2', label: 'phases' },
-    ],
     points: [
       'Project-based, with no lectures or exams. Each project is peer-reviewed and defended in a live audit.',
-      'Covers Go, algorithms, networking and full-stack web development, including Brain-Book.',
+      'Covers Go, algorithms, networking and full-stack web development, including Brain-Book, a social network with live chat, built in Go and React.',
     ],
     journey: true,
-    // Most of the program's projects are public; the card links out to them.
-    github: {
-      url: 'https://github.com/Alasmawi',
-      note: 'Most projects from the program are public on GitHub.',
-    },
   },
 ];

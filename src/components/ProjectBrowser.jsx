@@ -1,14 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { createPortal } from 'react-dom';
-import { AnimatePresence, motion } from 'framer-motion';
-import {
-  ExternalLink,
-  Film,
-  Info,
-  Lock,
-  PlayCircle,
-  X,
-} from 'lucide-react';
+import { Film } from 'lucide-react';
 import Reveal from './ui/Reveal';
 import SectionHeader, { FRAME, SECTION_PAD, SECTION_Y } from './ui/SectionHeader';
 import Exhibition from '../showcase/Exhibition';
@@ -17,11 +8,12 @@ import ScreenGallery from './ui/ScreenGallery';
 import HardwareStrip from './ui/HardwareStrip';
 import K9Architecture from './ui/K9Architecture';
 import BayyanArchitecture from './ui/BayyanArchitecture';
-import { GithubMark } from './ui/BrandIcons';
-import TechTag from './ui/TechTag';
+import CosmicReveal from './ui/CosmicReveal';
 import Fold from './ui/Fold';
-import { FEATURED, LANGUAGE_COLORS, PROJECTS } from '../data/projects';
-import { OPEN_PROJECT_EVENT } from '../lib/openProject';
+import Lines from './ui/Lines';
+import LoadImg from './ui/LoadImg';
+import { FEATURED, PROJECTS } from '../data/projects';
+import { OPEN_PROJECT_EVENT, openProject, projectIdFromPath, projectPath } from '../lib/openProject';
 
 const ARCHITECTURE = { k9: K9Architecture, bayyan: BayyanArchitecture };
 
@@ -33,22 +25,13 @@ const GITHUB_NOTE =
 // screen recordings at a dozen aspect ratios, and object-contain letterboxes
 // the odd one out rather than moving the title and description below.
 const MEDIA_WELL =
-  'flex h-[248px] w-full items-center justify-center rounded-lg bg-white/[0.03] ' +
+  'relative flex h-[248px] w-full items-center justify-center rounded-lg bg-white/[0.03] ' +
   'shadow-[inset_0_0_0_1px_rgba(239,233,221,0.09)] sm:h-[320px] md:h-[400px]';
-
-function LanguageDot({ language }) {
-  if (!language) return null;
-  return (
-    <span
-      className="inline-block h-2 w-2 shrink-0 rounded-full"
-      style={{ backgroundColor: LANGUAGE_COLORS[language] ?? '#83848f' }}
-      aria-hidden="true"
-    />
-  );
-}
 
 function PreviewVideo({ src, poster, label, playing }) {
   const ref = useRef(null);
+  const [shows, setShows] = useState(false); // a frame of the recording is up
+  const [waiting, setWaiting] = useState(playing);
 
   useEffect(() => {
     const v = ref.current;
@@ -71,22 +54,35 @@ function PreviewVideo({ src, poster, label, playing }) {
     v.src = src;
     v.load();
     const playPromise = v.play();
-    // A superseded play() rejects with a benign AbortError.
-    if (playPromise) playPromise.catch(() => {});
+    // Refused (low power mode): the poster stands, with no scan. A superseded
+    // play() rejects with an AbortError, and the newer one carries on.
+    if (playPromise) playPromise.catch((e) => e.name !== 'AbortError' && setWaiting(false));
     return undefined;
   }, [src, playing]);
 
   return (
-    <video
-      ref={ref}
-      aria-label={label}
-      poster={poster}
-      className="h-full w-full object-contain"
-      loop
-      muted
-      playsInline
-      preload="none"
-    />
+    <>
+      {/* The poster is an image of its own under the video, because a video
+          never says when its poster has arrived. Skeleton, then the still with
+          a scan over it while the recording buffers, then the recording. */}
+      <LoadImg src={poster} alt="" className="absolute inset-0 h-full w-full object-contain" />
+      {waiting && <span className="scan absolute inset-0" aria-hidden="true" />}
+      <video
+        ref={ref}
+        aria-label={label}
+        className={`relative h-full w-full object-contain ${shows ? 'opacity-100' : 'opacity-0'}`}
+        onPlaying={() => {
+          setShows(true);
+          setWaiting(false);
+        }}
+        onWaiting={() => setWaiting(true)}
+        onError={() => setWaiting(false)}
+        loop
+        muted
+        playsInline
+        preload="none"
+      />
+    </>
   );
 }
 
@@ -182,7 +178,7 @@ function MediaTabs({ project, tabs, playing }) {
                 setTab(id);
                 anchor();
               }}
-              className={`min-h-11 rounded-none px-4 font-mono text-[11px] uppercase tracking-[0.14em] transition-colors ${
+              className={`min-h-11 rounded-none px-4 text-[15px] font-medium transition-colors ${
                 on ? 'bg-white/10 text-text-primary' : 'text-text-primary/70 hover:text-text-primary'
               }`}
             >
@@ -244,216 +240,112 @@ function PreviewMedia({ project, playing }) {
   );
 }
 
-// The project, opened. A dialog rather than a pane under the grid: the grid is
-// the thing worth looking at, and a detail block below it pushed the grid off
-// screen and made every tap a scroll hunt.
-function ProjectModal({ project, onClose }) {
-  const panelRef = useRef(null);
+// The project, opened: name first, then what it is, what it showed, and the
+// thing itself. CosmicReveal draws the ground under it.
+function ProjectDetail({ project }) {
+  return (
+    <div className="mx-auto max-w-[1240px] px-5 pb-16 pt-[14vh] sm:px-8 lg:grid lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.25fr)] lg:grid-rows-[auto_1fr] lg:items-start lg:gap-x-12 lg:gap-y-7 lg:pt-[10vh]">
+      <div className="min-w-0">
+        <div className="overflow-hidden pt-1">
+          <h2 className="reveal-rise display text-[clamp(52px,16vw,84px)] lg:text-[clamp(56px,6vw,96px)]">{project.name}</h2>
+        </div>
+        <div className="reveal-item" style={{ '--i': 1 }}>
+          <p className="mt-3 text-[15px] text-accent-body">{project.context ?? project.tagline}</p>
+          <p className="mt-4 text-[17px] leading-relaxed text-text-primary">{project.summary ?? project.description}</p>
+        </div>
 
-  useEffect(() => {
-    if (!project) return undefined;
+        {project.proof?.length > 0 && (
+          <ul className="reveal-item mt-5 space-y-1 border-l-4 border-[#B0122B] pl-4 text-[16px] font-semibold text-text-primary" style={{ '--i': 2 }}>
+            {project.proof.map((line) => (
+              <li key={line}>{line}</li>
+            ))}
+          </ul>
+        )}
 
-    const onKey = (e) => {
-      if (e.key === 'Escape') {
-        onClose();
-        return;
-      }
-      if (e.key !== 'Tab') return;
-      // Focus stays inside the dialog while it is open.
-      const focusable = panelRef.current?.querySelectorAll(
-        'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])'
-      );
-      if (!focusable?.length) return;
-      const first = focusable[0];
-      const last = focusable[focusable.length - 1];
-      if (e.shiftKey && document.activeElement === first) {
-        e.preventDefault();
-        last.focus();
-      } else if (!e.shiftKey && document.activeElement === last) {
-        e.preventDefault();
-        first.focus();
-      }
-    };
+        {(project.githubUrl || project.liveUrl) && (
+          <div className="reveal-item mt-6 flex flex-wrap gap-3" style={{ '--i': 3 }}>
+            {project.liveUrl && (
+              <a href={project.liveUrl} target="_blank" rel="noreferrer" className="btn btn-primary">
+                Visit the site
+              </a>
+            )}
+            {project.githubUrl && (
+              <a href={project.githubUrl} target="_blank" rel="noreferrer" className="btn btn-ghost glass-control">
+                Source on GitHub
+              </a>
+            )}
+          </div>
+        )}
+      </div>
 
-    const opener = document.activeElement;
-    document.addEventListener('keydown', onKey);
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    panelRef.current?.focus();
+      <div className="reveal-item mt-8 min-w-0 lg:row-span-2 lg:mt-0" style={{ '--i': 4 }}>
+        <PreviewMedia project={project} playing />
+      </div>
 
-    return () => {
-      document.removeEventListener('keydown', onKey);
-      document.body.style.overflow = prevOverflow;
-      // Back to whatever opened it, so a keyboard reader keeps their place.
-      if (opener instanceof HTMLElement) opener.focus();
-    };
-  }, [project, onClose]);
-
-  // Portalled to <body>: `main` is a stacking context, and a dialog inside it
-  // is capped at main's level, under the fixed nav and dock.
-  return createPortal(
-    <AnimatePresence>
-      {project && (
-        <motion.div
-          className="fixed inset-0 z-[60] flex items-end justify-center p-0 sm:items-center sm:p-6"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: 0.18 }}
-        >
-          <button
-            type="button"
-            aria-label="Close project"
-            onClick={onClose}
-            className="absolute inset-0 h-full w-full cursor-default bg-void/85"
-          />
-          <motion.div
-            ref={panelRef}
-            role="dialog"
-            aria-modal="true"
-            aria-label={project.name}
-            tabIndex={-1}
-            initial={{ opacity: 0, y: 28, scale: 0.985 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 20, scale: 0.99 }}
-            transition={{ duration: 0.26, ease: [0.16, 1, 0.3, 1] }}
-            className="glass-pane relative max-h-[88vh] w-full max-w-3xl overflow-y-auto rounded-t-none outline-none sm:rounded-none lg:max-w-6xl"
-          >
-            <div className="sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-bone/15 bg-ink-raised px-5 py-3 sm:px-7">
-              <p className="label min-w-0 truncate text-text-muted">Project</p>
-              <button
-                type="button"
-                onClick={onClose}
-                aria-label="Close"
-                className="glass-control flex h-9 w-9 shrink-0 items-center justify-center rounded-none text-text-primary"
-              >
-                <X size={15} />
-              </button>
-            </div>
-            {/* Two columns from `lg`: the words on the left, the thing itself
-                beside them. Stacked in one narrow column the dialog was a
-                picture and then a wall of copy under it, and reading about
-                the project meant scrolling the picture away. On a phone the
-                media still leads and the copy follows. */}
-            <div className="px-5 pb-6 pt-1 sm:px-7 sm:pb-7 lg:grid lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.25fr)] lg:items-start lg:gap-9 lg:pt-3">
-              <div className="min-w-0 lg:order-2">
-                <PreviewMedia project={project} playing />
-              </div>
-
-              <div className="mt-5 min-w-0 lg:order-1 lg:mt-0">
-                {/* Every project has at least one badge here, so the title
-                    below sits at the same height from dialog to dialog. */}
-                <div className="flex flex-wrap items-center gap-2">
-                  {project.language && (
-                    <span className="flex items-center gap-1.5 rounded-none border border-base-hairline px-2.5 py-1 font-mono text-[10.5px] text-text-muted">
-                      <LanguageDot language={project.language} />
-                      {project.language}
-                    </span>
-                  )}
-                  {project.private && (
-                    <span className="flex items-center gap-1 rounded-none border border-base-hairline px-2.5 py-1 font-mono text-[10.5px] uppercase tracking-wider text-text-muted">
-                      <Lock size={10} /> private code
-                    </span>
-                  )}
-                </div>
-                <h3 className="display-sm mt-3 text-[38px] lg:text-[52px]">
-                  {project.name}
-                </h3>
-                <p className="label mt-2 text-accent-body">{project.context ?? project.tagline}</p>
-
-                <p className="mt-4 text-[15px] leading-relaxed text-text-primary/85">
-                  {project.summary ?? project.description}
-                </p>
-
-                {project.notice && (
-                  <p className="mt-3 flex items-start gap-2 border-l-2 border-accent-body/60 pl-3 text-[13px] leading-relaxed text-text-muted">
-                    <Info size={14} className="mt-[3px] shrink-0" aria-hidden="true" />
-                    <span>{project.notice}</span>
-                  </p>
-                )}
-
-                <div className="mt-4 flex flex-wrap gap-1.5">
-                  {project.tags.map((tag) => (
-                    <TechTag key={tag} name={tag} />
-                  ))}
-                </div>
-
-                {/* The long account, for whoever wants it. The summary above
-                    is what the dialog opens on. */}
-                {project.summary && project.description && (
-                  <Fold more="Read the full story" less="Show less">
-                    <p className="pt-3 text-[14.5px] leading-relaxed text-text-primary/78">{project.description}</p>
-                  </Fold>
-                )}
-
-                {(project.githubUrl || project.liveUrl) && (
-                  <div className="mt-4 flex flex-wrap items-center gap-2">
-                    {project.githubUrl && (
-                      <a
-                        href={project.githubUrl}
-                        target="_blank"
-                        rel="noreferrer"
-                        aria-label={`${project.name} on GitHub`}
-                        className="btn btn-ghost glass-control min-h-10 text-[13px]"
-                      >
-                        <GithubMark size={14} />
-                        <span>Source</span>
-                        <ExternalLink size={11} />
-                      </a>
-                    )}
-                    {project.liveUrl && (
-                      <a
-                        href={project.liveUrl}
-                        target="_blank"
-                        rel="noreferrer"
-                        aria-label={`${project.name} live site`}
-                        className="btn btn-ghost glass-control min-h-10 text-[13px]"
-                      >
-                        <PlayCircle size={14} />
-                        <span>Live</span>
-                        <ExternalLink size={11} />
-                      </a>
-                    )}
-                  </div>
-                )}
-              </div>
-            </div>
-          </motion.div>
-        </motion.div>
-      )}
-    </AnimatePresence>,
-    document.body
+      <div className="reveal-item mt-7 min-w-0 lg:mt-0" style={{ '--i': 5 }}>
+        <p className="text-[15px] leading-relaxed text-text-muted">
+          Built with {project.tags.join(', ')}.{project.private && ' The code is private.'}
+        </p>
+        {project.notice && <p className="mt-3 text-[15px] leading-relaxed text-text-muted">{project.notice}</p>}
+        {project.summary && project.description && (
+          <Fold more="Read the full story" less="Show less" className="mt-3 border-t border-bone/15 pt-2">
+            <p className="py-3 text-[16px] leading-relaxed text-text-primary/85"><Lines>{project.description}</Lines></p>
+          </Fold>
+        )}
+      </div>
+    </div>
   );
 }
 
 export default function ProjectBrowser() {
-  // `openId` is null whenever the dialog is shut.
-  const [openId, setOpenId] = useState(null);
-  const openProjectData = openId ? PROJECTS.find((p) => p.id === openId) : null;
+  // The address decides what is open, so Back, Forward and a shared link all
+  // work: /projects/<id> is that project, anything else is the page.
+  const known = (id) => (PROJECTS.some((p) => p.id === id) ? id : null);
+  const [view, setView] = useState(() => ({ id: known(projectIdFromPath()), origin: null }));
+  const project = view.id ? PROJECTS.find((p) => p.id === view.id) : null;
 
-  const select = useCallback((id) => setOpenId(id), []);
-  const closeModal = useCallback(() => setOpenId(null), []);
+  const open = useCallback((id, origin) => {
+    window.history.pushState({ fromPage: true }, '', projectPath(id));
+    setView({ id, origin });
+  }, []);
 
-  // Other sections open projects by name: the experience cards, for one.
+  const close = useCallback(() => {
+    // Opened from the page: the page is one step back. Arrived on the link:
+    // there is nothing behind it, so the address becomes the page's.
+    if (window.history.state?.fromPage) window.history.back();
+    else {
+      window.history.replaceState(null, '', '/#projects');
+      setView((v) => ({ ...v, id: null }));
+    }
+  }, []);
+
   useEffect(() => {
-    const onOpen = (e) => {
-      const id = e.detail?.id;
-      if (PROJECTS.some((p) => p.id === id)) select(id);
+    const onPop = () => {
+      const id = projectIdFromPath();
+      setView((v) => ({ id: PROJECTS.some((p) => p.id === id) ? id : null, origin: v.origin }));
     };
+    const onOpen = (e) => {
+      const { id, origin } = e.detail ?? {};
+      if (PROJECTS.some((p) => p.id === id)) open(id, origin);
+    };
+    window.addEventListener('popstate', onPop);
     window.addEventListener(OPEN_PROJECT_EVENT, onOpen);
-    return () => window.removeEventListener(OPEN_PROJECT_EVENT, onOpen);
-  }, [select]);
+    return () => {
+      window.removeEventListener('popstate', onPop);
+      window.removeEventListener(OPEN_PROJECT_EVENT, onOpen);
+    };
+  }, [open]);
 
   return (
     <section id="projects" className={`relative ${SECTION_Y} ${SECTION_PAD}`}>
       <div className={FRAME}>
         <SectionHeader
           title="Projects"
-          lead="Two systems built for government organizations in Bahrain, followed by three independent projects."
+          lead="Two systems built for government, and three projects of my own."
         />
 
         <div className="mt-10 md:mt-16">
-          <Exhibition projects={FEATURED} onOpen={select} />
+          <Exhibition projects={FEATURED} onOpen={openProject} />
         </div>
 
         {/* The smaller projects live on GitHub, not here: the page is for the
@@ -468,18 +360,19 @@ export default function ProjectBrowser() {
             <span>
               <span className="label block text-text-muted">Everything else</span>
               <span className="display-sm mt-3 flex items-center gap-3 text-[30px] transition-colors group-hover:text-accent-bright sm:text-[44px]">
-                <GithubMark size={28} />
                 github.com/Alasmawi
               </span>
             </span>
-            <span className="max-w-[44ch] text-[15px] leading-relaxed text-text-primary/70">
+            <span className="max-w-[44ch] text-[16px] leading-relaxed text-text-primary/70">
               {GITHUB_NOTE}
             </span>
           </a>
         </Reveal>
       </div>
 
-      <ProjectModal project={openProjectData} onClose={closeModal} />
+      <CosmicReveal item={project} origin={view.origin} onClose={close}>
+        {(p) => <ProjectDetail key={p.id} project={p} />}
+      </CosmicReveal>
     </section>
   );
 }

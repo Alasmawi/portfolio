@@ -1,6 +1,5 @@
 import { useCallback, useRef, useState } from 'react';
-import { ArrowUpRight, Check, Copy, FileText, Loader2, Mail, MapPin, Phone, RotateCcw } from 'lucide-react';
-import { GithubMark, LinkedinMark } from './ui/BrandIcons';
+import { Check, Copy } from 'lucide-react';
 import Reveal from './ui/Reveal';
 import { FRAME, SECTION_PAD, SECTION_Y } from './ui/SectionHeader';
 import { EMAIL } from '../data/navLinks';
@@ -18,9 +17,9 @@ const WEB3FORMS_URL = 'https://api.web3forms.com/submit';
 const EMAIL_FALLBACK_MS = 900;
 
 const DIRECTORY = [
-  { label: 'Phone', value: '+973 3671 1325', href: 'tel:+97336711325', Icon: Phone },
-  { label: 'LinkedIn', value: 'linkedin.com/in/alasmawi', href: 'https://linkedin.com/in/alasmawi', Icon: LinkedinMark },
-  { label: 'GitHub', value: 'github.com/Alasmawi', href: 'https://github.com/Alasmawi', Icon: GithubMark },
+  { label: 'Phone', value: '+973 3671 1325', href: 'tel:+97336711325' },
+  { label: 'LinkedIn', value: 'linkedin.com/in/alasmawi', href: 'https://linkedin.com/in/alasmawi' },
+  { label: 'GitHub', value: 'github.com/Alasmawi', href: 'https://github.com/Alasmawi' },
 ];
 
 function buildMailto({ name, email, message }) {
@@ -121,7 +120,7 @@ export default function Contact() {
           <h2 className="display text-[clamp(40px,6.2vw,92px)]">Contact</h2>
           <a
             href={`mailto:${EMAIL}`}
-            className="mt-5 block w-fit max-w-full break-all text-[clamp(20px,2.6vw,34px)] font-medium underline decoration-bone/40 decoration-1 underline-offset-[0.22em] transition-colors hover:decoration-bone"
+            className="mt-3 block w-fit py-2 max-w-full break-all text-[clamp(20px,2.6vw,34px)] font-medium underline decoration-bone/40 decoration-1 underline-offset-[0.22em] transition-colors hover:decoration-bone"
           >
             {EMAIL}
           </a>
@@ -136,32 +135,27 @@ export default function Contact() {
         <div className="mt-8 grid gap-x-16 gap-y-8 border-t border-bone/30 pt-8 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1fr)]">
           <Reveal delay={0.05}>
             <p className="max-w-[40ch] text-[16px] leading-relaxed text-bone/90">
-              For roles or project inquiries, email me or use the form. I usually reply within a day.
+              Hiring, or have a project in mind? Email me or use the form. I usually reply within a day.
             </p>
             <ul className="mt-5 grid gap-x-8 sm:grid-cols-2 lg:grid-cols-1">
-              {DIRECTORY.map(({ label, value, href, Icon }) => (
+              {DIRECTORY.map(({ label, value, href }) => (
                 <li key={label}>
                   <a
                     href={href}
                     target={href.startsWith('http') ? '_blank' : undefined}
                     rel={href.startsWith('http') ? 'noreferrer' : undefined}
                     aria-label={`${label}: ${value}`}
-                    className="flex min-h-11 items-center gap-3 text-[15.5px] hover:underline"
+                    className="flex min-h-11 items-center gap-3 text-[16px] hover:underline"
                   >
-                    <Icon size={16} className="shrink-0" />
+                    <span className="w-20 shrink-0 text-bone/85">{label}</span>
                     <span className="truncate">{value}</span>
                   </a>
                 </li>
               ))}
               <li>
-                <a href={CV_HASH} onClick={openCvRequest} className="flex min-h-11 items-center gap-3 text-[15.5px] hover:underline">
-                  <FileText size={16} className="shrink-0" />
+                <a href={CV_HASH} onClick={openCvRequest} className="flex min-h-11 items-center gap-3 text-[16px] hover:underline">
                   Request my CV
                 </a>
-              </li>
-              <li className="flex min-h-11 items-center gap-3 text-[15.5px] text-bone/85">
-                <MapPin size={16} className="shrink-0" aria-hidden="true" />
-                Bahrain (UTC+3)
               </li>
             </ul>
           </Reveal>
@@ -171,7 +165,6 @@ export default function Contact() {
                 above already cover the job. */}
             {!formOpen && (
               <button type="button" onClick={() => setFormOpen(true)} className="btn btn-ghost glass-control w-full lg:hidden">
-                <Mail size={15} aria-hidden="true" />
                 Send a message
               </button>
             )}
@@ -183,7 +176,7 @@ export default function Contact() {
                     Thanks. I’ll reply to the address you gave, usually within a day.
                   </p>
                   <button type="button" onClick={() => setState('idle')} className="btn btn-ghost glass-control mt-6">
-                    <RotateCcw size={14} /> Send another
+                    Send another
                   </button>
                 </div>
               ) : (
@@ -230,9 +223,7 @@ export default function Contact() {
 
                   <button type="submit" disabled={sending} className="btn btn-primary btn-block disabled:opacity-70">
                     {sending ? (
-                      <span className="flex items-center gap-2">
-                        <Loader2 size={16} className="animate-spin" /> Sending…
-                      </span>
+                      'Sending…'
                     ) : (
                       'Send message'
                     )}
@@ -242,7 +233,7 @@ export default function Contact() {
                     ref={statusRef}
                     role="status"
                     aria-live="polite"
-                    className="min-h-[1.25rem] text-[14px] leading-snug text-bone/90"
+                    className="min-h-[1.25rem] text-[15px] leading-snug text-bone/90"
                   >
                     {state === 'error' && (
                       <>
@@ -271,12 +262,8 @@ export default function Contact() {
         </div>
 
         {/* A real landmark, so "jump to footer" works in a screen reader. */}
-        <footer className="label mt-12 flex flex-col gap-3 border-t border-bone/30 pt-6 text-bone/85 sm:flex-row sm:items-center sm:justify-between">
+        <footer className="label mt-12 border-t border-bone/30 pt-6 text-bone/85">
           <p>© {new Date().getFullYear()} Abdulla Alasmawi</p>
-          <a href="/v1/" className="inline-flex min-h-6 items-center gap-1.5 py-1.5 hover:underline">
-            Previous version of this site
-            <ArrowUpRight size={12} />
-          </a>
         </footer>
       </div>
     </section>

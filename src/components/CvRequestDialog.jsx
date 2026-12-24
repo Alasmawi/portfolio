@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Check, Loader2, X } from 'lucide-react';
+import { X } from 'lucide-react';
 import { EMAIL } from '../data/navLinks';
 import { CV_HASH, onCvRequest } from '../lib/cvRequest';
 
@@ -18,11 +18,7 @@ function mailtoFor(d) {
     '',
     `Name: ${d.name}`,
     `Company: ${d.company}`,
-    d.role && `Role: ${d.role}`,
-    d.note && `\n${d.note}`,
-  ]
-    .filter(Boolean)
-    .join('\n');
+  ].join('\n');
   return `mailto:${EMAIL}?subject=${encodeURIComponent('CV request')}&body=${encodeURIComponent(body)}`;
 }
 
@@ -32,31 +28,50 @@ export default function CvRequestDialog() {
   const [state, setState] = useState('idle');
   const [error, setError] = useState('');
 
-  const open = useCallback(() => {
-    setState((s) => (s === 'sent' ? s : 'idle'));
+  const show = useCallback(() => {
+    const el = ref.current;
+    if (!el || el.open) return;
+    setState((s) => (s === 'sending' ? s : 'idle'));
     setError('');
-    if (!ref.current?.open) ref.current?.showModal();
+    el.showModal();
+    document.body.style.overflow = 'hidden'; // the page behind stays still
+    // With a mouse, start in the first field. On a phone that would throw the
+    // keyboard over the sheet before it has been read.
+    if (window.matchMedia('(pointer: fine)').matches) el.querySelector('input')?.focus();
+    else el.querySelector('h2')?.focus();
   }, []);
 
-  const close = useCallback(() => {
-    ref.current?.close();
-    if (window.location.hash === CV_HASH) history.replaceState(null, '', window.location.pathname + window.location.search);
+  // Closing always goes through the dialog's own close, whichever way it was
+  // asked for: the button, Escape, the backdrop or the browser's Back.
+  const close = useCallback(() => ref.current?.close(), []);
+  const onClosed = useCallback(() => {
+    document.body.style.overflow = '';
+    if (window.location.hash !== CV_HASH) return; // Back closed it
+    if (window.history.state?.cv) window.history.back();
+    else window.history.replaceState(null, '', window.location.pathname + window.location.search);
   }, []);
 
   useEffect(() => {
-    const off = onCvRequest(open);
-    // /cv redirects to /#cv; open on arrival, and when #cv is reached on a page
-    // that's already open (a pasted link, the back button).
-    const fromHash = () => {
-      if (window.location.hash === CV_HASH) open();
+    // The open sheet has its own step in the history, so Back closes it.
+    const off = onCvRequest(() => {
+      if (window.location.hash !== CV_HASH) window.history.pushState({ cv: true }, '', CV_HASH);
+      show();
+    });
+    // /cv redirects to /#cv; open on arrival, and whenever #cv is reached on a
+    // page that's already open (a pasted link, Forward).
+    const follow = () => {
+      if (window.location.hash === CV_HASH) show();
+      else close();
     };
-    fromHash();
-    window.addEventListener('hashchange', fromHash);
+    if (window.location.hash === CV_HASH) show();
+    window.addEventListener('popstate', follow);
+    window.addEventListener('hashchange', follow);
     return () => {
       off();
-      window.removeEventListener('hashchange', fromHash);
+      window.removeEventListener('popstate', follow);
+      window.removeEventListener('hashchange', follow);
     };
-  }, [open]);
+  }, [show, close]);
 
   const submit = async (e) => {
     e.preventDefault();
@@ -65,8 +80,6 @@ export default function CvRequestDialog() {
       name: f.name.value.trim(),
       email: f.email.value.trim(),
       company: f.company.value.trim(),
-      role: f.role.value.trim(),
-      note: f.note.value.trim(),
       website: f.website.value,
     };
     setState('sending');
@@ -99,90 +112,72 @@ export default function CvRequestDialog() {
   const sending = state === 'sending';
 
   return (
+    // A sheet from the bottom edge on a phone, a centred box from `sm` up.
+    // The form stays mounted, so what was typed survives closing it.
     <dialog
       ref={ref}
       aria-labelledby="cv-title"
       onClick={(e) => e.target === ref.current && close()}
-      onClose={close}
-      className="m-auto w-[min(560px,calc(100vw-24px))] border border-bone/15 bg-ink p-0 text-bone backdrop:bg-black/70"
+      onClose={onClosed}
+      className="mx-0 mb-0 mt-auto max-h-[85dvh] w-full max-w-none overflow-y-auto overscroll-contain border-t border-bone/15 bg-ink p-0 text-bone backdrop:bg-black/70 sm:m-auto sm:w-[480px] sm:border"
     >
-      <div className="relative p-6 sm:p-8">
-        <button type="button" onClick={close} aria-label="Close" className="absolute right-3 top-3 grid h-11 w-11 place-items-center text-bone/70 hover:text-bone">
-          <X size={18} />
+      <div className="relative p-5 pb-[calc(20px+env(safe-area-inset-bottom,0px))] sm:p-8">
+        <button type="button" onClick={close} aria-label="Close" className="absolute right-2 top-2 grid h-12 w-12 place-items-center text-bone/80 hover:text-bone">
+          <X size={20} aria-hidden="true" />
         </button>
 
-        <p className="label text-text-muted">Curriculum vitae</p>
-        <h2 id="cv-title" className="display-sm mt-2 text-[34px]">
-          Request my CV
+        <h2 id="cv-title" tabIndex={-1} className="display-sm pr-12 text-[34px] outline-none">
+          {state === 'sent' ? 'Request sent' : 'Request my CV'}
         </h2>
 
         {state === 'sent' ? (
-          <div className="mt-6" role="status">
-            <p className="flex items-start gap-3 text-[15.5px] leading-relaxed">
-              <Check size={18} className="mt-1 shrink-0 text-accent-body" aria-hidden="true" />
-              Thanks. Your request is with me, and the current CV will reach your inbox once I’ve looked it over,
-              usually within a day.
+          <div className="mt-4" role="status">
+            <p className="text-[16px] leading-relaxed text-text-primary/85">
+              Thanks. I’ll look it over and email you the current CV, usually within a day.
             </p>
-            <button type="button" onClick={close} className="btn btn-primary mt-7">
+            <button type="button" onClick={close} className="btn btn-primary btn-block mt-6">
               Done
             </button>
           </div>
         ) : state === 'handed-off' ? (
-          <div className="mt-6" role="status">
-            <p className="text-[15.5px] leading-relaxed text-text-primary/85">
+          <div className="mt-4" role="status">
+            <p className="text-[16px] leading-relaxed text-text-primary/85">
               Your mail app should have opened with the request written out. If it didn’t, email{' '}
               <a href={`mailto:${EMAIL}`} className="underline underline-offset-4">
                 {EMAIL}
               </a>{' '}
               and I’ll send it over.
             </p>
-            <button type="button" onClick={close} className="btn btn-primary mt-7">
+            <button type="button" onClick={close} className="btn btn-primary btn-block mt-6">
               Close
             </button>
           </div>
         ) : (
-          <form onSubmit={submit} className="mt-5 grid gap-4" noValidate={false}>
-            <p className="text-[15px] leading-relaxed text-text-primary/75">
-              I send the current version myself, so leave your details and it will come to your inbox.
-            </p>
-            <div className="grid gap-4 sm:grid-cols-2">
-              <div className="field">
-                <label htmlFor="cv-name">Name</label>
-                <input id="cv-name" name="name" required autoComplete="name" autoFocus className="input" />
-              </div>
-              <div className="field">
-                <label htmlFor="cv-email">Work email</label>
-                <input id="cv-email" name="email" type="email" required autoComplete="email" className="input" />
-              </div>
-              <div className="field">
-                <label htmlFor="cv-company">Company</label>
-                <input id="cv-company" name="company" required autoComplete="organization" className="input" />
-              </div>
-              <div className="field">
-                <label htmlFor="cv-role">
-                  Role <span className="normal-case tracking-normal opacity-60">(optional)</span>
-                </label>
-                <input id="cv-role" name="role" className="input" placeholder="The position you’re hiring for" />
-              </div>
+          <form onSubmit={submit} className="mt-3 grid gap-4">
+            <p className="text-[16px] leading-relaxed text-text-primary/80">I’ll email it to you myself, usually within a day.</p>
+            <div className="field">
+              <label htmlFor="cv-email">Email</label>
+              <input id="cv-email" name="email" type="email" inputMode="email" required autoComplete="email" className="input" />
             </div>
             <div className="field">
-              <label htmlFor="cv-note">
-                Note <span className="normal-case tracking-normal opacity-60">(optional)</span>
-              </label>
-              <textarea id="cv-note" name="note" rows={3} className="input" />
+              <label htmlFor="cv-name">Name</label>
+              <input id="cv-name" name="name" required autoComplete="name" className="input" />
+            </div>
+            <div className="field">
+              <label htmlFor="cv-company">Company or organisation</label>
+              <input id="cv-company" name="company" required autoComplete="organization" className="input" />
             </div>
             {/* Honeypot: hidden from people and screen readers. */}
             <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="absolute -left-[9999px] h-px w-px opacity-0" />
 
             {error && (
-              <p role="alert" className="text-[14px] text-accent-bright">
+              <p role="alert" className="text-[15px] text-accent-bright">
                 {error}
               </p>
             )}
 
             <button type="submit" disabled={sending} className="btn btn-primary btn-block mt-1 disabled:opacity-70">
-              {sending ? <Loader2 size={16} className="animate-spin" aria-hidden="true" /> : null}
-              {sending ? 'Sending' : 'Send request'}
+              {sending ? 'Sending…' : 'Request CV'}
             </button>
           </form>
         )}

@@ -9,8 +9,8 @@
 // organisation's colour; `colorText` is the same hue light enough to read as
 // small text on ink. `client` is who the linked project was built for.
 //
-// The first entry in `points` is the one the folded card shows; the rest sit
-// behind "Show more", so lead with the thing that was built.
+// The first two entries in `points` are on the card; the rest sit behind
+// "Details", so lead with the things that were built.
 //
 // `image` is a photo of the workplace, 16:10, and `imageAlt` describes it.
 //
@@ -30,13 +30,14 @@ export const EXPERIENCE = [
     context: 'Networks & Information Security department',
     logo: shuraLogo,
     logoClass: 'h-[72px]',
+    logoRatio: 216 / 305,
     color: '#E1251B',
     colorText: '#FF6A5E',
     start: '2026-07-01',
     end: null,
     points: [
       'Built Bayyan, the department’s bilingual register of phone lines, licences and contracts.',
-      'Migrated a production database from Amazon RDS to on-premises servers with no data loss.',
+      'Moved a production MariaDB database from Amazon RDS to the Council’s own servers with no data loss.',
       'Diagnosed a kernel incompatibility that blocked AWS disaster-recovery replication between regions, and resolved it with AWS Support.',
       'Manage accounts, encryption and patching across Active Directory, Entra ID and Intune, and support staff with network and device issues.',
       'Built a website presenting the organisation’s HR achievements for a GCC awards competition.',
@@ -54,20 +55,21 @@ export const EXPERIENCE = [
     context: 'AWS CIC Bahrain · University of Bahrain',
     logo: awsLogo,
     logoClass: 'h-[38px]',
+    logoRatio: 304 / 182,
     color: '#FF9900',
     colorText: '#FF9900',
     start: '2026-02-01',
     end: '2026-06-30',
     points: [
-      'Built the K9 unit’s monitoring platform: dashboard, serverless backend and sensor ingestion pipeline.',
+      'Built the K9 unit’s monitoring platform, from the sensor pipeline to the dashboard.',
+      'Demonstrated it live to AWS mentors and the Ministry of Interior.',
       'Designed the AWS backend with IoT Core, API Gateway, Lambda, DynamoDB and Cognito.',
       'Integrated Amazon Bedrock to turn sensor anomalies into care recommendations.',
-      'Demonstrated the system live to AWS mentors and Ministry of Interior stakeholders.',
     ],
     tags: ['AWS IoT Core', 'API Gateway', 'Lambda', 'DynamoDB', 'Cognito', 'Amazon Bedrock'],
     image: cicImg,
     imageAlt: 'The lounge at the AWS Cloud Innovation Center in Bahrain',
     projectId: 'k9-pavlov',
-    client: { name: 'Ministry of Interior', logo: moiLogo },
+    client: { name: 'Ministry of Interior', logo: moiLogo, logoRatio: 176 / 200 },
   },
 ];

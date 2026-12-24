@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
-import { FRAG, VERT } from './cosmicShader';
+import { makeGL } from './cosmicGL';
+import { COVER_EVENT } from '../../lib/cover';
 import { heroMass, readAnchors } from './cosmicAnchors';
 
 // Cosmic: deep space as a liquid that travels down the page with the reader.
@@ -25,8 +26,12 @@ import { heroMass, readAnchors } from './cosmicAnchors';
 // in the middle of the window and widens until it fills it; when the page is
 // ready it closes onto the hero's mass, and the page appears around it.
 //
-// WebGL. Pauses in hidden tabs. With reduced motion: no intro, no drift, no
-// drops or comets; the liquid sits still on its places.
+// WebGL. Draws 60 times a second while something moves (the page, the pointer,
+// a drop) and 30 while the space only drifts; not at all behind About's solid
+// ground, under an open project or in a hidden tab. If the device still cannot
+// keep up it draws fewer pixels. The load screen's canvas is freed once played.
+// With reduced motion: no intro, no drift, no drops or comets; the liquid sits
+// still on its places.
 
 const SECTIONS = ['projects', 'experience', 'education'];
 // What rises out of the space as it scrolls into view (once each): the
@@ -39,6 +44,10 @@ const INTRO_KINDS = ['ignite', 'pour', 'zoom', 'name'];
 const INTRO_HOLDS = [2.5, 2.5, 2.5, 2.6]; // s, per load screen: it holds here until the page is ready
 const INTRO_FADE = 0.7; // s: then fades onto the live page
 const MAX_PIXELS = 1.4e6;
+const BUSY_GAP = 1000 / 60 - 4; // ms between frames while something moves...
+const IDLE_GAP = 1000 / 30 - 4; // ...and while it only drifts (less a little, for timer jitter)
+const SETTLE_MS = 900; // after the last scroll, until the liquid has caught up
+const QUALITY = [1, 0.75, 0.55]; // share of the pixels, stepped down on a slow device
 
 const clamp01 = (x) => Math.max(0, Math.min(1, x));
 const smooth01 = (x) => {
@@ -50,55 +59,22 @@ const rnd = (i) => {
   return s - Math.floor(s);
 };
 
-function makeGL(canvas) {
-  const gl = canvas.getContext('webgl', { premultipliedAlpha: true, alpha: true, antialias: false });
-  if (!gl || gl.isContextLost()) return null;
-  const sh = (type, src) => {
-    const s = gl.createShader(type);
-    gl.shaderSource(s, src);
-    gl.compileShader(s);
-    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) {
-      console.error('cosmic shader:', gl.getShaderInfoLog(s));
-      return null;
-    }
-    return s;
-  };
-  const vs = sh(gl.VERTEX_SHADER, VERT);
-  const fs = sh(gl.FRAGMENT_SHADER, FRAG);
-  if (!vs || !fs) return null;
-  const prog = gl.createProgram();
-  gl.attachShader(prog, vs);
-  gl.attachShader(prog, fs);
-  gl.linkProgram(prog);
-  if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return null;
-  gl.useProgram(prog);
-  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
-  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
-  const a = gl.getAttribLocation(prog, 'a');
-  gl.enableVertexAttribArray(a);
-  gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0);
-  const U = {};
-  for (const k of ['uRes', 'uScale', 'uTime', 'uScroll', 'uB', 'uK', 'uCard', 'uCardR', 'uRed', 'uFlood', 'uKey', 'uKeyOn', 'uLayer', 'uIris', 'uComets', 'uNav', 'uPtr', 'uIntro', 'uIT', 'uHero', 'uName', 'uFade']) {
-    U[k] = gl.getUniformLocation(prog, k);
-  }
-  return { gl, U, canvas };
-}
-
 export default function CosmicField() {
   const backRef = useRef(null);
   const frontRef = useRef(null);
   const navRef = useRef(null);
 
   useEffect(() => {
-    const back = backRef.current && makeGL(backRef.current);
-    const front = frontRef.current && makeGL(frontRef.current);
-    if (!back || !front) return undefined; // no WebGL: the page reads fine without it
+    const back = backRef.current && makeGL(backRef.current, { cloud: true });
+    if (!back) return undefined; // no WebGL: the page reads fine without it
+    let front = frontRef.current && makeGL(frontRef.current);
     const bar = navRef.current && makeGL(navRef.current); // the nav bar's own sky
     const navLit = { x0: 0, x1: 0, on: 0, set: false };
     const ptr = { x: 0, y: 0, tx: 0, ty: 0 }; // the pointer, -1..1, for parallax
     const onPointer = (e) => {
       ptr.tx = (e.clientX / window.innerWidth) * 2 - 1;
       ptr.ty = (e.clientY / window.innerHeight) * 2 - 1;
+      busyUntil = Math.max(busyUntil, performance.now() + 500);
     };
     const root = document.documentElement;
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -113,7 +89,7 @@ export default function CosmicField() {
     // The load screen: which one (?intro=ignite|pour|zoom|name), and its clock,
     // which stops at INTRO_HOLD while the page is still booting.
     const introKind = Math.max(0, INTRO_KINDS.indexOf(new URLSearchParams(window.location.search).get('intro') ?? 'name'));
-    const intro = { on: root.classList.contains('booting') && !reduced.matches, clock: 0, fade: 0 };
+    const intro = { on: !!front && root.classList.contains('booting') && !reduced.matches, clock: 0, fade: 0 };
     const INTRO_HOLD = INTRO_HOLDS[introKind];
     let hero = { x: 0, y: 0, r: 0 };
     let nameBox = [0, 0, 0, 0];
@@ -171,17 +147,28 @@ export default function CosmicField() {
     let vScroll = 0;
     let nextDrip = 2;
     let drawn = false;
+    let busyUntil = 0;
+    let level = 0; // into QUALITY
+    let slow = 0;
+    let lastTick = 0;
+
+    // The load screen has played: take its canvas off the page and free it.
+    const endFront = () => {
+      if (!front) return;
+      front.canvas.style.display = 'none';
+      front.release();
+      front = null;
+    };
 
     const size = (L) => {
       const w = window.innerWidth;
       const h = L.canvas.clientHeight || window.innerHeight;
-      const s = Math.min(Math.min(window.devicePixelRatio || 1, 2), Math.sqrt(MAX_PIXELS / Math.max(1, w * h)));
+      const s = Math.min(Math.min(window.devicePixelRatio || 1, 2), Math.sqrt((MAX_PIXELS * (L === back ? QUALITY[level] : 1)) / Math.max(1, w * h)));
       const W = Math.max(1, Math.round(w * s));
       const H = Math.max(1, Math.round(h * s));
       if (L.canvas.width !== W || L.canvas.height !== H) {
         L.canvas.width = W;
         L.canvas.height = H;
-        L.gl.viewport(0, 0, W, H);
       }
       return { w, h };
     };
@@ -205,8 +192,6 @@ export default function CosmicField() {
       last = now;
       t += dt;
       const { w, h } = size(back);
-      size(front);
-      if (bar) size(bar);
       const sy = window.scrollY;
       const dy = sy - lastY;
       lastY = sy;
@@ -341,6 +326,7 @@ export default function CosmicField() {
         if (intro.fade >= 1) {
           intro.on = false;
           dropStage();
+          endFront();
         }
         introOn = intro.on;
       }
@@ -359,36 +345,43 @@ export default function CosmicField() {
       ptr.x += (ptr.tx - ptr.x) * pe;
       ptr.y += (ptr.ty - ptr.y) * pe;
 
-      const draw = (L, layer) => {
-        const { gl, U } = L;
-        gl.uniform2f(U.uRes, L.canvas.width, L.canvas.height);
-        gl.uniform1f(U.uScale, L.canvas.width / w);
-        gl.uniform1f(U.uTime, t);
-        gl.uniform1f(U.uScroll, sy);
-        gl.uniform3fv(U.uB, B);
-        gl.uniform1f(U.uK, 90);
-        gl.uniform4f(U.uCard, card.x, card.y, card.hw, card.hh);
-        gl.uniform1f(U.uCardR, card.on ? card.rad : 0);
-        gl.uniform4f(U.uRed, ...red);
-        gl.uniform1f(U.uFlood, floodY);
-        gl.uniform4fv(U.uKey, keys);
-        gl.uniform1f(U.uKeyOn, keyOn);
-        gl.uniform1f(U.uLayer, layer);
-        gl.uniform1f(U.uIntro, introKind);
-        gl.uniform1f(U.uIT, intro.clock);
-        gl.uniform3f(U.uHero, hero.x, hero.y, hero.r);
-        gl.uniform4f(U.uName, ...nameBox);
-        gl.uniform1f(U.uFade, intro.fade);
-        gl.uniform1f(U.uComets, reduced.matches || layer === 2 ? 0 : 1);
-        gl.uniform3f(U.uNav, navLit.x0, navLit.x1, navLit.on);
-        gl.uniform2f(U.uPtr, ptr.x, ptr.y);
-        gl.clearColor(0, 0, 0, 0);
-        gl.clear(gl.COLOR_BUFFER_BIT);
-        if (layer !== 1 || introOn) gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-      };
-      draw(back, 0);
-      draw(front, 1);
-      if (bar) draw(bar, 2);
+      const draw = (L, layer) =>
+        L.paint(w, (gl, U) => {
+          gl.uniform1f(U.uTime, t);
+          gl.uniform1f(U.uScroll, sy);
+          gl.uniform3fv(U.uB, B);
+          gl.uniform1f(U.uK, 90);
+          gl.uniform4f(U.uCard, card.x, card.y, card.hw, card.hh);
+          gl.uniform1f(U.uCardR, card.on ? card.rad : 0);
+          gl.uniform4f(U.uRed, ...red);
+          gl.uniform1f(U.uFlood, floodY);
+          gl.uniform4fv(U.uKey, keys);
+          gl.uniform1f(U.uKeyOn, keyOn);
+          gl.uniform1f(U.uLayer, layer);
+          gl.uniform1f(U.uIntro, introKind);
+          gl.uniform1f(U.uIT, intro.clock);
+          gl.uniform3f(U.uHero, hero.x, hero.y, hero.r);
+          gl.uniform4f(U.uName, ...nameBox);
+          gl.uniform1f(U.uFade, intro.fade);
+          gl.uniform1f(U.uComets, reduced.matches || layer === 2 ? 0 : 1);
+          gl.uniform3f(U.uNav, navLit.x0, navLit.x1, navLit.on);
+          gl.uniform2f(U.uPtr, ptr.x, ptr.y);
+        });
+      // Until it starts to fade the load screen is solid, so what is under it
+      // is drawn once, to have the shaders ready, and then left alone.
+      const hidden = drawn && introOn && intro.fade === 0;
+      const about = document.getElementById('about')?.getBoundingClientRect();
+      const behindAbout = about && about.top <= 0 && about.bottom >= h;
+      if (!hidden && !behindAbout) draw(back, 0);
+      if (introOn) {
+        size(front);
+        draw(front, 1);
+      }
+      if (bar && !hidden && (w >= 768 || sy < 60)) {
+        // on a phone the bar scrolls away
+        size(bar);
+        draw(bar, 2);
+      }
       if (!drawn) {
         drawn = true;
         root.classList.add('sphere-on'); // hides the boot screen's placeholder
@@ -396,16 +389,33 @@ export default function CosmicField() {
     };
 
     const loop = (now) => {
-      frame(now);
       raf = requestAnimationFrame(loop);
+      if (window.scrollY !== lastY) busyUntil = Math.max(busyUntil, now + SETTLE_MS);
+      const busy = intro.on || drops.length > 0 || now < busyUntil;
+      // The browser asks for a frame at the screen's own rate unless drawing
+      // holds it up; about a second of that and the pixels are cut.
+      if (!intro.on && level < QUALITY.length - 1) {
+        slow = lastTick && now - lastTick > 24 ? slow + 1 : Math.max(0, slow - 2);
+        if (slow > 40) {
+          level++;
+          slow = 0;
+        }
+      }
+      lastTick = now;
+      if (last && now - last < (busy ? BUSY_GAP : IDLE_GAP)) return;
+      frame(now);
     };
     const start = () => {
-      if (raf || document.hidden) return;
+      // An open project covers the page with its own cloud: one draws at a time.
+      if (raf || document.hidden || 'projectOpen' in root.dataset) return;
+      if (!intro.on) endFront();
       if (reduced.matches) {
         frame(performance.now(), true);
         return;
       }
       last = 0;
+      lastTick = 0;
+      slow = 0;
       raf = requestAnimationFrame(loop);
     };
     const stop = () => {
@@ -414,6 +424,7 @@ export default function CosmicField() {
     };
     const still = () => reduced.matches && frame(performance.now(), true);
     const onVisibility = () => (document.hidden ? stop() : start());
+    const onCover = () => ('projectOpen' in root.dataset ? stop() : start());
     const onMotion = () => {
       stop();
       start();
@@ -466,6 +477,7 @@ export default function CosmicField() {
     window.addEventListener('resize', still);
     window.addEventListener('site:ready', still);
     document.addEventListener('visibilitychange', onVisibility);
+    window.addEventListener(COVER_EVENT, onCover);
     reduced.addEventListener('change', onMotion);
     start();
 
@@ -479,6 +491,7 @@ export default function CosmicField() {
       window.removeEventListener('resize', still);
       window.removeEventListener('site:ready', still);
       document.removeEventListener('visibilitychange', onVisibility);
+      window.removeEventListener(COVER_EVENT, onCover);
       reduced.removeEventListener('change', onMotion);
       focused?.removeAttribute('data-symbiote-focus');
       delete root.dataset.symbiote;
@@ -505,7 +518,7 @@ export default function CosmicField() {
       {/* The load screen only: above everything while it plays. */}
       <canvas ref={frontRef} aria-hidden="true" className="pointer-events-none fixed inset-x-0 top-0 z-[60] block h-[100lvh] w-full" />
       {/* The nav bar's sky: just under the bar, over the page. */}
-      <canvas ref={navRef} aria-hidden="true" className="pointer-events-none fixed inset-x-0 top-0 z-[49] block h-12 w-full md:h-[60px]" />
+      <canvas ref={navRef} aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 z-[49] block h-12 md:fixed w-full md:h-[60px]" />
     </>
   );
 }

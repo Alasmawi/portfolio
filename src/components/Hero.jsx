@@ -1,6 +1,4 @@
 import { motion } from 'framer-motion';
-import { FileText } from 'lucide-react';
-import { GithubMark, LinkedinMark } from './ui/BrandIcons';
 import { CV_HASH, openCvRequest } from '../lib/cvRequest';
 import { scrollToSection } from '../lib/scrollToSection';
 import { FRAME, SECTION_PAD } from './ui/SectionHeader';
@@ -47,9 +45,9 @@ export default function Hero() {
             initial={{ opacity: 0 }}
             animate={booted ? { opacity: 1 } : undefined}
             transition={{ duration: 0.6 }}
-            className="label flex items-center gap-2.5 pr-[31vw] text-text-muted md:pr-0"
+            className="label flex items-center gap-2.5 pr-[31vw] text-text-muted md:pr-0 [.orb-space_&]:pr-0"
           >
-            <span className="h-1.5 w-1.5 rounded-full bg-accent-body" aria-hidden="true" />
+            <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-accent-body" aria-hidden="true" />
             Software engineer based in Bahrain
           </motion.p>
 
@@ -70,9 +68,9 @@ export default function Hero() {
             className="mt-7 max-w-[34rem] md:mt-9"
           >
             <p className="text-[17px] leading-[1.5] text-text-primary/85 md:text-[clamp(18px,1.35vw,21px)]">
-              I build web applications and the cloud infrastructure behind them. Most recently, a monitoring
-              platform for the Ministry of Interior’s K9 unit and a contracts register for the Bahrain Shura
-              Council.
+              I build web applications and the cloud infrastructure they run on. Most recently: a monitoring
+              platform for the Ministry of Interior’s K9 unit, and a register that warns the Bahrain Shura
+              Council before a contract or licence runs out.
             </p>
 
             <div className="mt-8 flex flex-wrap items-center gap-2.5">
@@ -80,29 +78,14 @@ export default function Hero() {
                 Get in touch
               </a>
               <a href={CV_HASH} onClick={openCvRequest} className="btn glass-control text-bone">
-                <FileText size={16} aria-hidden="true" />
                 Request CV
               </a>
-              <span className="ml-1 flex gap-1">
-                <a
-                  href="https://github.com/Alasmawi"
-                  target="_blank"
-                  rel="noreferrer"
-                  aria-label="GitHub"
-                  title="GitHub"
-                  className="btn w-12 px-0 text-bone/70 hover:text-bone"
-                >
-                  <GithubMark size={18} />
+              <span className="flex gap-5 sm:ml-3">
+                <a href="https://github.com/Alasmawi" target="_blank" rel="noreferrer" className="flex min-h-12 items-center text-[16px] text-bone/85 underline decoration-bone/40 underline-offset-4 hover:text-bone hover:decoration-bone">
+                  GitHub
                 </a>
-                <a
-                  href="https://linkedin.com/in/alasmawi"
-                  target="_blank"
-                  rel="noreferrer"
-                  aria-label="LinkedIn"
-                  title="LinkedIn"
-                  className="btn w-12 px-0 text-bone/70 hover:text-bone"
-                >
-                  <LinkedinMark size={17} />
+                <a href="https://linkedin.com/in/alasmawi" target="_blank" rel="noreferrer" className="flex min-h-12 items-center text-[16px] text-bone/85 underline decoration-bone/40 underline-offset-4 hover:text-bone hover:decoration-bone">
+                  LinkedIn
                 </a>
               </span>
             </div>

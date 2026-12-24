@@ -31,12 +31,16 @@
     position: relative;
     /* Clears the fixed top bar so a section jumped to by an anchor isn't
        tucked under it. */
-    scroll-margin-top: 60px;
+    scroll-margin-top: 0;
     /* The 3D tilt (useSectionDepth) projects a section wider than the window.
        Clipping sideways keeps that from widening the page, which on a phone
        zooms it out and lets the fixed bars slide off. clip, unlike hidden,
        makes no scroll box, so vertical overflow and sticky still work. */
     overflow-x: clip;
+  }
+
+  @media (min-width: 768px) {
+    main > section { scroll-margin-top: 60px; }
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -95,9 +99,9 @@
   .label {
     font-stretch: 118%;
     font-weight: 500;
-    font-size: 11px;
+    font-size: 12.5px;
     line-height: 1.35;
-    letter-spacing: 0.14em;
+    letter-spacing: 0.1em;
     text-transform: uppercase;
   }
   .mono-label {
@@ -171,18 +175,13 @@
   .tag-outline {
     @apply label inline-flex items-center border border-accent-body px-2 py-1 text-accent-body;
   }
-  .tech-tag {
-    @apply inline-flex items-center gap-1.5 border px-2 py-1 font-mono text-[11.5px] leading-none text-text-primary/85;
-    border-color: rgba(239, 233, 221, 0.18);
-    min-height: 26px;
-  }
 
   /* — forms — */
   .field > label {
     @apply label mb-2 block text-text-primary/80;
   }
   .input {
-    @apply min-h-12 w-full border bg-transparent px-3 py-2.5 font-sans text-[15px] text-text-primary transition-colors placeholder:text-text-primary/45;
+    @apply min-h-12 w-full border bg-transparent px-3 py-2.5 font-sans text-[16px] text-text-primary transition-colors placeholder:text-text-primary/65;
     border-color: rgba(239, 233, 221, 0.45);
   }
   .input:hover {
@@ -201,9 +200,14 @@
      band of light walking across it, like a scan, not a gradient shimmer. */
   .skeleton {
     background-color: #1b1d23;
+  }
+  /* The band alone, over a still whose recording is on its way. */
+  .skeleton,
+  .scan {
     overflow: hidden;
   }
-  .skeleton::after {
+  .skeleton::after,
+  .scan::after {
     content: '';
     position: absolute;
     inset: 0 auto 0 0;
@@ -216,7 +220,26 @@
     to { transform: translateX(400%); }
   }
   @media (prefers-reduced-motion: reduce) {
-    .skeleton::after { animation: none; display: none; }
+    .skeleton::after, .scan::after { animation: none; display: none; }
+  }
+
+  /* Text rising into an opening Fold (Lines.jsx sets the delays). */
+  .fold-line {
+    display: block;
+    overflow: hidden;
+    white-space: nowrap;
+  }
+  .fold-line > span {
+    display: block;
+    animation: fold-rise 0.55s cubic-bezier(.2, .7, .1, 1) both;
+  }
+  [data-fold] .fold-in {
+    animation: fold-fade 0.4s linear both;
+  }
+  @keyframes fold-rise { from { transform: translateY(105%); } }
+  @keyframes fold-fade { from { opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) {
+    [data-fold] .fold-in { animation: none; }
   }
 
   /* Paper, matte. The bone section gets an even, fine tooth: one layer of
@@ -287,6 +310,13 @@ html[data-symbiote] [data-strand="card"]:is([data-symbiote-focus], :hover, :focu
 .place::after {
   background: linear-gradient(180deg, transparent 52%, rgb(8 9 11 / 0.86) 94%);
 }
+/* Below `lg` the photo is short and a link sits on its lower half, so where
+   there is one the shade starts higher and goes darker. */
+@media (max-width: 1023px) {
+  .place:has(+ button)::after {
+    background: linear-gradient(180deg, transparent 10%, rgb(8 9 11 / 0.88) 58%);
+  }
+}
 
 /* CosmicField: the canvas paints Contact's carmine itself, so the space can
    flood it. Set only while the canvas is running, so without WebGL the
@@ -294,6 +324,9 @@ html[data-symbiote] [data-strand="card"]:is([data-symbiote-focus], :hover, :focu
 html[data-symbiote='cosmic'] #contact {
   background-color: transparent;
 }
+
+/* The cosmic page has no sphere to dock, so its spot in the bar closes up. */
+html.orb-space [data-strand='logo'] { display: none; }
 
 /* CosmicField draws the nav bar as sky (its own canvas, just under the bar),
    with the current link lit; the header drops its ground and underline. */
@@ -326,10 +359,31 @@ html[data-symbiote3d] .emerge.emerge:not(.emerged) {
   rotate: x 18deg;
   filter: opacity(0) blur(3px);
 }
+/* Cards with logos rise and grow without tipping: the tilt squashes the mark
+   (see useSectionDepth.js). */
+html[data-symbiote3d] [data-flat] .emerge.emerge:not(.emerged) {
+  rotate: x 0deg;
+}
 
 /* The name load screen draws the name where it will land, so the real name
    skips its own entrance (a 14px rise and fade) and holds that place. */
 html[data-symbiote-name-hold] #hero h1 {
   transform: none !important;
   opacity: 1 !important;
+}
+
+/* An open project (ui/CosmicReveal.jsx): once the cloud covers the page
+   (.is-in), the name rises out of its clip and the rest follows in order. */
+.reveal-rise { transform: translateY(105%); }
+.reveal-item { opacity: 0; transform: translateY(14px); }
+.is-in .reveal-rise,
+.is-in .reveal-item {
+  opacity: 1;
+  transform: none;
+  transition: opacity 0.5s cubic-bezier(0.2, 0.7, 0.1, 1), transform 0.6s cubic-bezier(0.2, 0.7, 0.1, 1);
+  transition-delay: calc(var(--i, 0) * 55ms);
+}
+@media (prefers-reduced-motion: reduce) {
+  .reveal-rise, .reveal-item { transform: none; }
+  .is-in .reveal-rise, .is-in .reveal-item { transition: none; }
 }
